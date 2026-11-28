@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App.js";
+import { HybridCheck } from "./HybridCheck.js";
 
 const container = document.getElementById("root");
 if (!container) {
@@ -10,6 +11,7 @@ if (!container) {
 
 createRoot(container).render(
   <React.StrictMode>
+    <HybridCheck />
     <App />
   </React.StrictMode>,
 );

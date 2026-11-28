@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* Credora design tokens. Default palette, type scale, radii and shadows are
+   cleared so only these tokens can be used. */
+@theme static {
+  --color-*: initial;
+  --color-paper: #f8f9f7;
+  --color-surface: #ffffff;
+  --color-ink: #15202b;
+  --color-ink-muted: #55616d;
+  --color-line: #d8dde2;
+  --color-intaglio: #2a4596;
+  --color-seal-green: #0e6b57;
+  --color-seal-red: #a3262e;
+  --color-ochre: #8c6a14;
+
+  --font-*: initial;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-serif: "IBM Plex Serif", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 3.5rem;
+  --text-4xl--line-height: 1.08;
+
+  --radius-*: initial;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+
+  --shadow-*: initial;
+  --shadow-certificate: 0 1px 2px rgb(21 32 43 / 0.06), 0 6px 20px rgb(21 32 43 / 0.06);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-width: 320px;
+  }
+
+  p,
+  li {
+    max-width: 70ch;
+  }
+
+  a {
+    color: var(--color-intaglio);
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-intaglio);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

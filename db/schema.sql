@@ -21,3 +21,23 @@ CREATE TABLE IF NOT EXISTS claims (
 
 CREATE INDEX IF NOT EXISTS claims_holder_idx ON claims (holder, created_at DESC);
 CREATE INDEX IF NOT EXISTS claims_issuer_idx ON claims (issuer, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS certificates (
+  cert_hash                text        PRIMARY KEY CHECK (cert_hash ~ '^[0-9a-f]{64}$'),
+  claim_hash               text        NOT NULL UNIQUE REFERENCES claims (claim_hash),
+  holder                   text        NOT NULL,
+  issuer                   text        NOT NULL,
+  payload                  text        NOT NULL,
+  issued_at                timestamptz NOT NULL,
+  issue_tx                 text        NOT NULL UNIQUE,
+  issue_height             bigint      NULL,
+  issue_block_time         timestamptz NULL,
+  issuer_pqc_pubkey_sha256 text        NULL,
+  revoked                  boolean     NOT NULL DEFAULT false,
+  revoke_tx                text        NULL UNIQUE,
+  revoked_at               timestamptz NULL,
+  created_at               timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS certificates_holder_idx ON certificates (holder, created_at DESC);
+CREATE INDEX IF NOT EXISTS certificates_issuer_idx ON certificates (issuer, created_at DESC);

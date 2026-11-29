@@ -15,7 +15,12 @@ describe("verifyMemoTx (live testnet)", () => {
       expectedTo: STAGE3_ADDRESS,
       expectedMemo: STAGE3_MEMO,
     });
-    expect(result).toEqual({ ok: true, height: expect.stringMatching(/^\d+$/), txHash: STAGE3_TX });
+    expect(result).toEqual({
+      ok: true,
+      height: expect.stringMatching(/^\d+$/),
+      txHash: STAGE3_TX,
+      blockTime: "2026-11-28T16:34:54Z",
+    });
   }, 60_000);
 
   it("fails the real Stage 3 tx when the memo doesn't match", async () => {

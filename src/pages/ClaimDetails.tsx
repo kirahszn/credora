@@ -39,6 +39,11 @@ export function ClaimDetails(): JSX.Element {
   return (
     <PageColumn>
       <ClaimDetailsView claim={claim} />
+      {claim.status === "approved" && claim.certHash && (
+        <div>
+          <ButtonLink to={`/certificates/${claim.certHash}`}>View the certificate</ButtonLink>
+        </div>
+      )}
       {isIssuer && claim.status === "pending" && (
         <div>
           <ButtonLink to={`/inbox/${claim.claimHash}`}>Review this claim</ButtonLink>

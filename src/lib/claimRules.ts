@@ -29,6 +29,26 @@ export type Claim = {
   decisionTx: string | null;
   createdAt: string;
   decidedAt: string | null;
+  /** The certificate issued for this claim, once approved. */
+  certHash: string | null;
+};
+
+/** A certificate as returned by the API. `payload` is the exact canonical JSON that was hashed. */
+export type Certificate = {
+  certHash: string;
+  claimHash: string;
+  holder: string;
+  issuer: string;
+  payload: string;
+  issuedAt: string;
+  issueTx: string;
+  issueHeight: string | null;
+  issueBlockTime: string | null;
+  issuerPqcPubkeySha256: string | null;
+  revoked: boolean;
+  revokeTx: string | null;
+  revokedAt: string | null;
+  createdAt: string;
 };
 
 /** Raw claim input, before validation. */

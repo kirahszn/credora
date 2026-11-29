@@ -96,8 +96,107 @@ export async function digestClaim(fields: ClaimFields): Promise<ClaimDigest> {
   return { claim, descriptionHash, canonical, claimHash };
 }
 
+/* ---------- Certificates ---------- */
+
+export const CERT_VERSION = "credora-cert-1";
+
+/** UTC ISO timestamp with whole seconds, e.g. "2026-11-29T12:00:00Z". */
+const ISSUED_AT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+
+export function isIssuedAt(value: unknown): value is string {
+  if (typeof value !== "string" || !ISSUED_AT_PATTERN.test(value)) return false;
+  const date = new Date(value);
+  return !Number.isNaN(date.getTime()) && date.toISOString() === value.replace("Z", ".000Z");
+}
+
+/** Now (or `date`) as a whole-second UTC ISO string. */
+export function toIssuedAt(date: Date = new Date()): string {
+  return date.toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+/** The claim fields a certificate commits to (as stored, already normalised). */
+export type CertifiableClaim = {
+  claimHash: string;
+  holder: string;
+  issuer: string;
+  category: Category;
+  title: string;
+  startDate: string;
+  endDate: string | null;
+  descriptionHash: string;
+};
+
+/** Certificate payload; JSON key order is fixed by construction. */
+export type CertificatePayload = {
+  v: typeof CERT_VERSION;
+  chain: typeof CLAIM_CHAIN;
+  claim_hash: string;
+  holder: string;
+  issuer: string;
+  category: Category;
+  title: string;
+  start_date: string;
+  end_date: string | null;
+  description_hash: string;
+  issued_at: string;
+};
+
+export function certificatePayload(claim: CertifiableClaim, issuedAt: string): CertificatePayload {
+  return {
+    v: CERT_VERSION,
+    chain: CLAIM_CHAIN,
+    claim_hash: claim.claimHash,
+    holder: claim.holder,
+    issuer: claim.issuer,
+    category: claim.category,
+    title: claim.title,
+    start_date: claim.startDate,
+    end_date: claim.endDate,
+    description_hash: claim.descriptionHash,
+    issued_at: issuedAt,
+  };
+}
+
+/** JSON with the fixed key order above and no extra whitespace. */
+export function canonicalCertificateString(payload: CertificatePayload): string {
+  return JSON.stringify({
+    v: payload.v,
+    chain: payload.chain,
+    claim_hash: payload.claim_hash,
+    holder: payload.holder,
+    issuer: payload.issuer,
+    category: payload.category,
+    title: payload.title,
+    start_date: payload.start_date,
+    end_date: payload.end_date,
+    description_hash: payload.description_hash,
+    issued_at: payload.issued_at,
+  });
+}
+
+export type CertificateDigest = { payload: CertificatePayload; canonical: string; certHash: string };
+
+export async function digestCertificate(claim: CertifiableClaim, issuedAt: string): Promise<CertificateDigest> {
+  const payload = certificatePayload(claim, issuedAt);
+  const canonical = canonicalCertificateString(payload);
+  return { payload, canonical, certHash: await sha256Hex(canonical) };
+}
+
+/* ---------- Memos ---------- */
+
 export const MEMO_PREFIX_CLAIM = "credora:v1:claim:";
 export const MEMO_PREFIX_REJECT = "credora:v1:reject:";
+export const MEMO_PREFIX_ISSUE = "credora:v1:issue:";
+export const MEMO_PREFIX_REVOKE = "credora:v1:revoke:";
+
+export function issueMemo(certHash: string): string {
+  return `${MEMO_PREFIX_ISSUE}${certHash}`;
+}
+
+/** For revocation (later stage); unused for now. */
+export function revokeMemo(certHash: string): string {
+  return `${MEMO_PREFIX_REVOKE}${certHash}`;
+}
 
 export function claimMemo(claimHash: string): string {
   return `${MEMO_PREFIX_CLAIM}${claimHash}`;

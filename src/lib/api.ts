@@ -1,6 +1,6 @@
 /** Typed client for the Credora API (/api/*). */
 import type { Category } from "./canonical.js";
-import type { Claim, ClaimFieldErrors } from "./claimRules.js";
+import type { Certificate, Claim, ClaimFieldErrors } from "./claimRules.js";
 
 export class ApiError extends Error {
   constructor(
@@ -61,6 +61,32 @@ export async function listClaims(by: "holder" | "issuer", address: string): Prom
 export async function getClaim(claimHash: string): Promise<Claim | null> {
   try {
     return (await request<{ claim: Claim }>(`/api/claims/${encodeURIComponent(claimHash)}`)).claim;
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
+    throw error;
+  }
+}
+
+export type IssueCertificateBody = { claimHash: string; issuedAt: string; txHash: string };
+
+export async function issueCertificate(body: IssueCertificateBody): Promise<{ certificate: Certificate; claim: Claim }> {
+  return request<{ certificate: Certificate; claim: Claim }>("/api/certificates", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function listCertificates(by: "holder" | "issuer", address: string): Promise<Certificate[]> {
+  const query = new URLSearchParams({ [by]: address });
+  return (await request<{ certificates: Certificate[] }>(`/api/certificates?${query.toString()}`)).certificates;
+}
+
+export type CertificateWithDescription = { certificate: Certificate; description: string | null };
+
+/** One certificate, or null when it doesn't exist. */
+export async function getCertificate(certHash: string): Promise<CertificateWithDescription | null> {
+  try {
+    return await request<CertificateWithDescription>(`/api/certificates/${encodeURIComponent(certHash)}`);
   } catch (error) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
     throw error;

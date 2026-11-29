@@ -31,8 +31,13 @@ export function ClaimList({ claims, hrefFor, party }: ClaimListProps): JSX.Eleme
               <AddressChip address={party === "issuer" ? claim.issuer : claim.holder} />
             </div>
           </div>
-          <div className="shrink-0">
+          <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
             <StatusPill status={claim.status} />
+            {claim.certHash && (
+              <Link to={`/certificates/${claim.certHash}`} className="text-sm">
+                View certificate
+              </Link>
+            )}
           </div>
         </li>
       ))}

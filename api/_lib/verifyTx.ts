@@ -15,7 +15,15 @@ export type VerifyMemoTxInput = {
   expectedMemo: string;
 };
 
-export type VerifyMemoTxResult = { ok: true; height: string; txHash: string } | { ok: false; reason: string };
+export type VerifyMemoTxResult =
+  | {
+      ok: true;
+      height: string;
+      txHash: string;
+      /** Block time from tx_response.timestamp (ISO), when QoreChain returns it. */
+      blockTime?: string;
+    }
+  | { ok: false; reason: string };
 
 export type VerifyOptions = {
   fetchImpl?: typeof fetch;
@@ -37,7 +45,7 @@ export type TxLookup = {
       non_critical_extension_options?: Record<string, unknown>[];
     };
   };
-  tx_response?: { code?: number; height?: string; txhash?: string; events?: Event[] };
+  tx_response?: { code?: number; height?: string; txhash?: string; timestamp?: string; events?: Event[] };
 };
 
 function base64ByteLength(b64: string): number {
@@ -90,7 +98,9 @@ export function checkTx(data: TxLookup, input: VerifyMemoTxInput, txHash: string
   });
   if (!verified) return fail("QoreChain didn't record a verified hybrid signature from the sender.");
 
-  return { ok: true, height: response.height ?? "", txHash };
+  const result: VerifyMemoTxResult = { ok: true, height: response.height ?? "", txHash };
+  if (response.timestamp) result.blockTime = response.timestamp;
+  return result;
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));

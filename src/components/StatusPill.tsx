@@ -6,7 +6,7 @@ export type ClaimStatus = "pending" | "approved" | "rejected" | "revoked";
 
 const STYLES: Record<ClaimStatus, { label: string; className: string; Icon: ComponentType<{ size?: number }> }> = {
   pending: { label: "Pending", className: "border-ochre text-ochre", Icon: ClockIcon },
-  approved: { label: "Approved", className: "border-seal-green text-seal-green", Icon: CheckIcon },
+  approved: { label: "Issued", className: "border-seal-green text-seal-green", Icon: CheckIcon },
   rejected: { label: "Rejected", className: "border-seal-red text-seal-red", Icon: CrossIcon },
   revoked: { label: "Revoked", className: "border-seal-red text-seal-red", Icon: BanIcon },
 };

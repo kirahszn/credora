@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 
 import { AppShell } from "./layout/AppShell.js";
+import { CertificatePage } from "./pages/CertificatePage.js";
 import { ClaimDetails } from "./pages/ClaimDetails.js";
 import { InboxClaim } from "./pages/InboxClaim.js";
 import { Credentials } from "./pages/Credentials.js";
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
       { path: "/credentials", element: <Credentials /> },
       { path: "/credentials/new", element: <NewClaim /> },
       { path: "/claims/:claimId", element: <ClaimDetails /> },
+      { path: "/certificates/:certHash", element: <CertificatePage /> },
       { path: "/inbox", element: <Inbox /> },
       { path: "/inbox/:claimId", element: <InboxClaim /> },
       { path: "/dev/hybrid", element: <DevHybrid /> },

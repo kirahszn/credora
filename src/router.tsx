@@ -1,7 +1,8 @@
 import { createBrowserRouter } from "react-router";
 
 import { AppShell } from "./layout/AppShell.js";
-import { ClaimDetails, InboxClaim } from "./pages/ClaimNotFound.js";
+import { ClaimDetails } from "./pages/ClaimDetails.js";
+import { InboxClaim } from "./pages/InboxClaim.js";
 import { Credentials } from "./pages/Credentials.js";
 import { DevHybrid, DevNetwork } from "./pages/Dev.js";
 import { Inbox } from "./pages/Inbox.js";

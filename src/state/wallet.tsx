@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { describeError, errorMessage as rawMessage } from "../lib/errors.js";
 import { connectQorex, getPqcKeyStatus, getQorBalance, type PqcStatus } from "../lib/qorechain.js";
 
 export type WalletErrorKind = "missing" | "rejected" | "outdated" | "network" | "unknown";
@@ -21,7 +22,8 @@ export type WalletState = {
 const WalletContext = createContext<WalletState | null>(null);
 
 function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
+  console.error("[Credora] QoreX connect / account read failed", e, `\n${describeError(e)}`);
+  return rawMessage(e);
 }
 
 function classifyConnectError(e: unknown): WalletError {
@@ -31,6 +33,9 @@ function classifyConnectError(e: unknown): WalletError {
   }
   if (/can't sign|update qorex/i.test(message)) {
     return { kind: "outdated", message };
+  }
+  if (/locked/i.test(message)) {
+    return { kind: "rejected", message: `QoreX is locked ("${message}"). Open the QoreX extension, unlock it, then connect again.` };
   }
   if (/reject|denied|declin|cancel/i.test(message)) {
     return { kind: "rejected", message: "The connection request was declined in QoreX. Connect again when you're ready." };

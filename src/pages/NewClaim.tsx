@@ -1,137 +1,192 @@
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
 
 import { Button } from "../components/Button.js";
 import { DateField } from "../components/DateField.js";
+import { AlertIcon } from "../components/Icons.js";
 import { Panel } from "../components/Panel.js";
 import { Select, type SelectOption } from "../components/Select.js";
+import { StepProgress } from "../components/StepProgress.js";
+import { TechnicalDetails } from "../components/TechnicalDetails.js";
 import { TextArea } from "../components/TextArea.js";
 import { TextField } from "../components/TextField.js";
+import { progressSteps, useMemoTxFlow } from "../features/useMemoTxFlow.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
-import { isQorAddress, sameAddress } from "../lib/address.js";
+import { createClaim } from "../lib/api.js";
+import { CATEGORIES, CATEGORY_LABELS, claimMemo, digestClaim, isCategory } from "../lib/canonical.js";
+import {
+  DESCRIPTION_MAX,
+  DESCRIPTION_MIN,
+  TITLE_MAX,
+  TITLE_MIN,
+  validateClaimInput,
+  type ClaimInput,
+} from "../lib/claimRules.js";
 import { PageColumn } from "../layout/AppShell.js";
 import { KeyNotice } from "../layout/KeyNotice.js";
 import { RequireWallet } from "../layout/RequireWallet.js";
 import { useWallet } from "../state/wallet.js";
 
-export const CATEGORIES: SelectOption[] = [
-  { value: "work", label: "Work experience" },
-  { value: "education", label: "Education" },
-  { value: "event", label: "Event" },
-  { value: "contribution", label: "Contribution" },
-  { value: "skill", label: "Skill" },
-];
+const CATEGORY_OPTIONS: SelectOption[] = CATEGORIES.map((value) => ({ value, label: CATEGORY_LABELS[value] }));
 
-export const DESCRIPTION_MIN = 20;
-export const DESCRIPTION_MAX = 2000;
+const STEP_LABELS: [string, string, string] = ["Approve in QoreX", "Confirming on QoreChain", "Saving your claim"];
 
-type ClaimValues = {
-  title: string;
-  category: string;
-  issuer: string;
-  start: string;
-  end: string;
-  description: string;
-};
+type FormValues = Omit<ClaimInput, "holder" | "endDate"> & { endDate: string };
+type FormField = keyof FormValues;
 
-type ClaimErrors = Partial<Record<keyof ClaimValues, string>>;
+const EMPTY: FormValues = { title: "", category: "", issuer: "", startDate: "", endDate: "", description: "" };
 
-const EMPTY: ClaimValues = { title: "", category: "", issuer: "", start: "", end: "", description: "" };
-
-export function validateClaim(values: ClaimValues, connected: string | null): ClaimErrors {
-  const errors: ClaimErrors = {};
-  if (!values.title.trim()) errors.title = "Enter a title for the experience.";
-  if (!values.category) errors.category = "Choose a category.";
-
-  const issuer = values.issuer.trim();
-  if (!issuer) {
-    errors.issuer = "Enter the QoreChain address of the person or organisation who can confirm this.";
-  } else if (!isQorAddress(issuer)) {
-    errors.issuer = "This isn't a valid QoreChain address. Check it starts with qor1 and was copied in full.";
-  } else if (connected && sameAddress(issuer, connected)) {
-    errors.issuer = "You can't be the issuer of your own claim.";
-  }
-
-  if (!values.start) errors.start = "Enter a start date.";
-  // ISO yyyy-mm-dd strings compare correctly as text.
-  if (values.start && values.end && values.end < values.start) {
-    errors.end = "The end date can't be before the start date.";
-  }
-
-  const description = values.description.trim();
-  if (!description) {
-    errors.description = "Describe what you did, so the issuer knows what they're confirming.";
-  } else if (description.length < DESCRIPTION_MIN) {
-    errors.description = `Write at least ${DESCRIPTION_MIN} characters (${description.length} so far).`;
-  } else if (description.length > DESCRIPTION_MAX) {
-    errors.description = `Keep it to ${DESCRIPTION_MAX} characters or fewer (${description.length} now).`;
-  }
-  return errors;
-}
+const storageKeyFor = (claimHash: string): string => `credora:claim-tx:${claimHash}`;
 
 function ClaimForm({ connected }: { connected: string }): JSX.Element {
-  const helperId = useId();
-  const [values, setValues] = useState<ClaimValues>(EMPTY);
-  const [touched, setTouched] = useState<Partial<Record<keyof ClaimValues, boolean>>>({});
-  const errors = useMemo(() => validateClaim(values, connected), [values, connected]);
-  const show = (key: keyof ClaimValues): string | undefined => (touched[key] ? errors[key] : undefined);
+  const navigate = useNavigate();
+  const { refresh } = useWallet();
+  const flow = useMemoTxFlow();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [values, setValues] = useState<FormValues>(EMPTY);
+  const [touched, setTouched] = useState<Partial<Record<FormField, boolean>>>({});
+  const [attempted, setAttempted] = useState(false);
+  const [claimHash, setClaimHash] = useState<string | null>(null);
 
-  const bind = (key: keyof ClaimValues) => ({
+  const input: ClaimInput = useMemo(
+    () => ({ ...values, holder: connected, endDate: values.endDate || null }),
+    [values, connected],
+  );
+  const errors = useMemo(() => validateClaimInput(input), [input]);
+  const show = (key: FormField): string | undefined => (touched[key] || attempted ? errors[key] : undefined);
+
+  const { state, busy } = flow;
+  // Once a transaction exists for this claim, its fields are frozen: the memo commits to them.
+  const locked = busy || state.txHash !== null;
+
+  const bind = (key: FormField) => ({
     name: key,
     value: values[key],
     onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: e.target.value })),
     onBlur: () => setTouched((t) => ({ ...t, [key]: true })),
   });
 
-  function onSubmit(event: FormEvent<HTMLFormElement>): void {
-    // Submitting comes in the next stage; never pretend it happened.
+  async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
+    if (busy) return;
+    setAttempted(true);
+    if (Object.keys(errors).length > 0 || !isCategory(input.category)) {
+      window.setTimeout(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0);
+      return;
+    }
+
+    const digest = await digestClaim({ ...input, category: input.category });
+    setClaimHash(digest.claimHash);
+    const saved = await flow.run(storageKeyFor(digest.claimHash), {
+      from: digest.claim.holder,
+      to: digest.claim.issuer,
+      memo: claimMemo(digest.claimHash),
+      save: (txHash) => createClaim({ ...digest.claim, txHash }),
+    });
+    if (saved) {
+      void refresh();
+      navigate(`/claims/${saved.claimHash}`);
+    }
   }
 
+  function discardAndEdit(): void {
+    if (claimHash) flow.discard(storageKeyFor(claimHash));
+    setClaimHash(null);
+  }
+
+  const showProgress = state.step !== "idle" || state.failedAt !== null;
+  const alreadySubmitted = state.error !== null && /already been submitted/i.test(state.error);
+  const submitLabel = busy
+    ? STEP_LABELS[["signing", "confirming", "saving"].indexOf(state.step)]
+    : state.txHash && state.failedAt === "saving"
+      ? "Try saving again"
+      : state.txHash && state.failedAt === "confirming"
+        ? "Check again"
+        : "Submit for approval";
+
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <TextField label="Title" placeholder="For example, Frontend Engineer" error={show("title")} {...bind("title")} />
-      <Select
-        label="Category"
-        placeholder="Choose a category"
-        options={CATEGORIES}
-        error={show("category")}
-        {...bind("category")}
-      />
-      <TextField
-        label="Issuer address"
-        hint="The QoreChain address of the person or organisation who can confirm this. It can't be your own."
-        placeholder="qor1…"
-        autoComplete="off"
-        spellCheck={false}
-        className="font-mono"
-        error={show("issuer")}
-        {...bind("issuer")}
-      />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <DateField label="Start date" error={show("start")} {...bind("start")} />
-        <DateField
-          label="End date"
-          optional
-          hint="Leave empty if it's still ongoing."
-          min={values.start || undefined}
-          error={show("end")}
-          {...bind("end")}
+    <form ref={formRef} onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-5">
+      <fieldset disabled={locked} className="flex flex-col gap-5">
+        <legend className="sr-only">Experience details</legend>
+        <TextField
+          label="Title"
+          placeholder="For example, Frontend Engineer"
+          hint={`${TITLE_MIN} to ${TITLE_MAX} characters.`}
+          maxLength={TITLE_MAX}
+          error={show("title")}
+          {...bind("title")}
         />
-      </div>
-      <TextArea
-        label="Description"
-        hint={`What you did, in a few sentences (${DESCRIPTION_MIN} to ${DESCRIPTION_MAX} characters). The issuer sees this when they review it.`}
-        maxLength={DESCRIPTION_MAX}
-        error={show("description")}
-        {...bind("description")}
-      />
-      <div className="flex flex-col items-start gap-2 border-t border-line pt-5">
-        <Button type="submit" disabled aria-describedby={helperId}>
-          Submit for approval
-        </Button>
-        <p id={helperId} className="text-sm text-ink-muted">
-          Submitting comes in the next step
+        <Select
+          label="Category"
+          placeholder="Choose a category"
+          options={CATEGORY_OPTIONS}
+          error={show("category")}
+          {...bind("category")}
+        />
+        <TextField
+          label="Issuer address"
+          hint="The QoreChain address of the person or organisation who can confirm this. It can't be your own."
+          placeholder="qor1…"
+          autoComplete="off"
+          spellCheck={false}
+          className="font-mono"
+          error={show("issuer")}
+          {...bind("issuer")}
+        />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <DateField label="Start date" error={show("startDate")} {...bind("startDate")} />
+          <DateField
+            label="End date"
+            optional
+            hint="Leave empty if it's still ongoing."
+            min={values.startDate || undefined}
+            error={show("endDate")}
+            {...bind("endDate")}
+          />
+        </div>
+        <TextArea
+          label="Description"
+          hint={`What you did, in a few sentences (${DESCRIPTION_MIN} to ${DESCRIPTION_MAX} characters). The issuer sees this when they review it.`}
+          maxLength={DESCRIPTION_MAX}
+          error={show("description")}
+          {...bind("description")}
+        />
+      </fieldset>
+
+      <div className="flex flex-col gap-4 border-t border-line pt-5">
+        <p className="text-sm text-ink-muted">
+          Submitting sends 1 uqor from your wallet to the issuer, with a memo that fingerprints this claim. QoreX signs it
+          with both your classical and your post-quantum key; that signed transaction is your proof of submission.
         </p>
+
+        {showProgress && <StepProgress steps={progressSteps(state, STEP_LABELS)} />}
+
+        {state.error && (
+          <div role="alert" className="flex items-start gap-2 rounded-panel border border-seal-red/50 bg-surface px-4 py-3">
+            <AlertIcon className="mt-1 shrink-0 text-seal-red" />
+            <div className="flex flex-col gap-2 text-sm">
+              <p>{state.error}</p>
+              {state.txHash && state.failedAt === "saving" && !state.permanent && (
+                <p className="text-ink-muted">
+                  Your transaction is already on QoreChain, so trying again won't send another one.
+                </p>
+              )}
+              {alreadySubmitted && claimHash && <Link to={`/claims/${claimHash}`}>Open the existing claim</Link>}
+              <TechnicalDetails detail={state.detail} />
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" loading={busy} disabled={state.step === "done"}>
+            {submitLabel}
+          </Button>
+          {state.permanent && state.txHash && (
+            <Button variant="ghost" onClick={discardAndEdit}>
+              Discard and edit
+            </Button>
+          )}
+        </div>
       </div>
     </form>
   );
@@ -151,7 +206,7 @@ export function NewClaim(): JSX.Element {
       </div>
       <RequireWallet reason="Connect QoreX so the experience is submitted from your address.">
         <KeyNotice />
-        <Panel>{address && <ClaimForm connected={address} />}</Panel>
+        <Panel>{address && <ClaimForm key={address} connected={address} />}</Panel>
       </RequireWallet>
     </PageColumn>
   );

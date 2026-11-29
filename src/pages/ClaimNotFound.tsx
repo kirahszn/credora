@@ -7,8 +7,6 @@ import { PageColumn } from "../layout/AppShell.js";
 
 type ClaimNotFoundProps = { backTo: string; backLabel: string };
 
-// Placeholder for /claims/:claimId and /inbox/:claimId. Claim lookup arrives
-// in a later stage, so every ID resolves to "not found" for now.
 export function ClaimNotFound({ backTo, backLabel }: ClaimNotFoundProps): JSX.Element {
   const { claimId = "" } = useParams();
   useDocumentTitle("Claim not found");
@@ -30,12 +28,4 @@ export function ClaimNotFound({ backTo, backLabel }: ClaimNotFoundProps): JSX.El
       />
     </PageColumn>
   );
-}
-
-export function ClaimDetails(): JSX.Element {
-  return <ClaimNotFound backTo="/credentials" backLabel="Go to my credentials" />;
-}
-
-export function InboxClaim(): JSX.Element {
-  return <ClaimNotFound backTo="/inbox" backLabel="Go to the issuer inbox" />;
 }

@@ -102,6 +102,47 @@ export async function sendHybridMemoTx(address: string, memo: string): Promise<B
   return result as unknown as BroadcastResult;
 }
 
+/**
+ * Re-establishes the QoreX session right before signing, as connectQorex() does:
+ * enable(CHAIN_ID) lets QoreX ask the user to unlock (after auto-lock or the
+ * extension sleeping) and re-confirms the site, and getKey() checks that the
+ * active QoreX account is still `expectedAddress`.
+ */
+export async function ensureQorexSession(expectedAddress: string): Promise<void> {
+  const native = getQorexNative();
+  if (!native) {
+    throw new Error("QoreX was not detected. Install or unlock the QoreX extension, then refresh this page.");
+  }
+  await native.enable(CHAIN_ID);
+  const key = await native.getKey(CHAIN_ID);
+  const active = key?.bech32Address ?? "";
+  if (active.toLowerCase() !== expectedAddress.trim().toLowerCase()) {
+    throw new Error(
+      `QoreX's active account is ${active || "unknown"}, not ${expectedAddress}. Switch accounts in QoreX, or disconnect and connect again here.`,
+    );
+  }
+}
+
+/**
+ * Hybrid-signed MsgSend from `from` to `to` carrying `memo`: Credora's way of
+ * authenticating a write, since QoreX can't sign arbitrary messages.
+ */
+export async function sendHybridMemo(
+  from: string,
+  to: string,
+  memo: string,
+  amountUqor = "1",
+): Promise<BroadcastResult> {
+  if (new TextEncoder().encode(memo).length > 256) throw new Error("Memo is longer than 256 bytes.");
+  await ensureQorexSession(from);
+  const result = await qorexSignAndBroadcast({
+    chainId: CHAIN_ID,
+    messages: [{ typeUrl: "/cosmos.bank.v1beta1.MsgSend", value: encodeMsgSend(from, to, amountUqor) }],
+    memo,
+  });
+  return result as unknown as BroadcastResult;
+}
+
 /* ---------- On-chain evidence ---------- */
 export type HybridEvidence = {
   txHash: string;

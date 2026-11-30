@@ -74,6 +74,34 @@ export function CopyIcon(props: IconProps): JSX.Element {
   );
 }
 
+export function PersonIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon {...props}>
+      <circle cx="8" cy="5.5" r="2.75" />
+      <path d="M2.75 13.5c.6-2.6 2.75-4 5.25-4s4.65 1.4 5.25 4" />
+    </Icon>
+  );
+}
+
+export function EditFileIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon {...props}>
+      <path d="M9.5 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+      <path d="M9.5 2v3h3v2" />
+      <path d="M12.6 8.9l1.5 1.5-4 4H8.6v-1.5z" />
+    </Icon>
+  );
+}
+
+export function HourglassIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon {...props}>
+      <path d="M4 2h8M4 14h8" />
+      <path d="M5 2c0 3 6 3 6 6s-6 3-6 6M11 2c0 3-6 3-6 6s6 3 6 6" />
+    </Icon>
+  );
+}
+
 export function MenuIcon(props: IconProps): JSX.Element {
   return (
     <Icon {...props}>

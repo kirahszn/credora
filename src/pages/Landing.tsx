@@ -2,79 +2,189 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 
 import { CertificateDocument } from "../components/CertificateDocument.js";
-import { CheckRow } from "../components/CheckRow.js";
 import { CheckIcon } from "../components/Icons.js";
+import { Spinner } from "../components/Spinner.js";
+import { DEMO_CERTIFICATES } from "../content/evidence.js";
 import { CheckCertificateForm } from "../features/CheckCertificateForm.js";
+import { useAsync } from "../hooks/useAsync.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
-import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion.js";
-import { LiveStats } from "./landing/LiveStats.js";
-import { Audiences, ClosingCta, Faq, Problem, Proves, TryIt, UnderTheHood } from "./landing/Sections.js";
+import { getCertificate } from "../lib/api.js";
+import { CATEGORY_LABELS } from "../lib/canonical.js";
+import { dateOrNull, recordFromApi } from "../lib/certificateView.js";
+import { formatDate, formatDateRange } from "../lib/format.js";
+import { latestBlockHeight, lcdFetchJson } from "../lib/lcd.js";
+import { isCertificatePayload, verifyCertificate } from "../lib/verify.js";
+import { Container } from "./landing/parts.js";
+import { Audiences, ClosingCta, Faq, HowItWorks, PostQuantum, Problem, TryIt } from "./landing/Sections.js";
 
-// Real Stage 3 testnet tx hash, used only as the engraving seed for the specimen.
+// Real Stage 3 testnet tx hash, used only as the engraving seed for the specimen fallback.
 const SPECIMEN_SEED = "BA84C602CF29AA463376972B09190756E8DC9A6F38D9FD9F9CEDFFFF674F07EA";
+const BLOCK_REFRESH_MS = 6000;
 
-const EXAMPLE_CHECKS = [
-  { label: "Certificate found on QoreChain", explanation: "A record with this ID exists on the chain." },
-  { label: "Contents unchanged since issue", explanation: "The details match the fingerprint recorded at issue." },
-  {
-    label: "Post-quantum signature verified by the chain",
-    explanation: "QoreChain checked the ML-DSA-87 signature when the record was written.",
-  },
-  {
-    label: "Signed by the issuer's registered key",
-    explanation: "The signing key is the one registered to the issuer's address.",
-  },
-  { label: "Not revoked", explanation: "The issuer hasn't withdrawn this certificate." },
-];
+/* ---------- The real demo certificate, checked live ---------- */
 
-const STEPS = [
-  { title: "Submit", body: "You describe the experience and name who can confirm it." },
-  { title: "Approve", body: "The issuer reviews it and approves from their QoreX wallet." },
-  { title: "Record", body: "The approval is signed twice — classical and ML-DSA-87 — and written to QoreChain." },
-  { title: "Verify", body: "Anyone opens the link or scans the QR code and sees each check pass or fail." },
-];
-
-/** The single page-load moment: the example checks tick in sequence. */
-function useTickedCount(total: number): number {
-  const reduced = usePrefersReducedMotion();
-  const [ticked, setTicked] = useState(reduced ? total : 0);
-
-  useEffect(() => {
-    if (reduced) {
-      setTicked(total);
-      return;
-    }
-    setTicked(0);
-    let count = 0;
-    const id = window.setInterval(() => {
-      count += 1;
-      setTicked(count);
-      if (count >= total) window.clearInterval(id);
-    }, 450);
-    return () => window.clearInterval(id);
-  }, [reduced, total]);
-
-  return ticked;
+/** Loads the valid demo certificate through the API and runs the same five checks as /verify. */
+function useDemoCertificate() {
+  const id = DEMO_CERTIFICATES.valid;
+  const recordState = useAsync(
+    id
+      ? async () => {
+          const api = await getCertificate(id);
+          return api ? recordFromApi(api) : null;
+        }
+      : null,
+    [id],
+  );
+  const record = recordState.data ?? null;
+  const reportState = useAsync(record ? () => verifyCertificate(record, { fetchJson: lcdFetchJson }) : null, [record]);
+  const payload = record && isCertificatePayload(record.payload) ? record.payload : null;
+  return {
+    loading: recordState.loading,
+    record,
+    payload,
+    report: reportState.loading ? null : (reportState.data ?? null),
+  };
 }
 
-function ExampleChecks(): JSX.Element {
-  const ticked = useTickedCount(EXAMPLE_CHECKS.length);
+type Demo = ReturnType<typeof useDemoCertificate>;
+
+function DemoDocument({ demo }: { demo: Demo }): JSX.Element {
+  const { loading, record, payload, report } = demo;
+
+  if (loading) {
+    return (
+      <div
+        role="status"
+        className="flex aspect-[4/5] flex-col items-center justify-center gap-3 border border-line-strong bg-doc-paper text-sm text-doc-muted shadow-certificate sm:aspect-[1.414/1]"
+      >
+        <Spinner size={22} />
+        Loading the demo certificate
+      </div>
+    );
+  }
+
+  if (!record || !payload) {
+    // The API or the record isn't available: show a clearly marked specimen instead.
+    return (
+      <CertificateDocument
+        specimen
+        seed={SPECIMEN_SEED}
+        holder="qor1…specimen"
+        issuer="qor1…specimen"
+        title="Frontend Engineer"
+        category="Work experience"
+        dates="Jan 2025 – Oct 2026"
+      />
+    );
+  }
+
+  const revoked = report?.outcome.kind === "revoked";
   return (
-    <section aria-labelledby="example-checks" className="rounded-panel border border-line bg-surface px-5 py-4">
-      <h2 id="example-checks" className="text-sm font-medium text-secondary">
-        Example: what someone checking a certificate sees
-      </h2>
-      <ul className="mt-1 divide-y divide-line">
-        {EXAMPLE_CHECKS.map((check, i) => (
-          <CheckRow
-            key={check.label}
-            status={i < ticked ? "pass" : "pending"}
-            label={check.label}
-            explanation={i < ticked ? check.explanation : "Checking…"}
-          />
-        ))}
-      </ul>
-    </section>
+    <CertificateDocument
+      seed={record.certId}
+      holder={payload.holder}
+      issuer={payload.issuer}
+      title={payload.title}
+      category={CATEGORY_LABELS[payload.category]}
+      dates={formatDateRange(payload.start_date, payload.end_date)}
+      issuedAt={formatDate(payload.issued_at)}
+      certificateId={record.certId}
+      revoked={revoked}
+      revokedOn={report?.outcome.kind === "revoked" ? dateOrNull(report.outcome.revokedAt) : null}
+    />
+  );
+}
+
+/** "Valid credential · 5 of 5 checks", only once a live check has actually passed. */
+function DemoBadge({ demo }: { demo: Demo }): JSX.Element | null {
+  const { record, report } = demo;
+  if (!record || !report || report.outcome.kind !== "valid") return null;
+  const passed = report.checks.filter((c) => c.status === "pass").length;
+  return (
+    <Link
+      to={`/verify/${record.certId}`}
+      className="inline-flex min-h-9 items-center gap-2 rounded-full border border-verified/30 bg-verified-tint px-3.5 text-sm font-medium text-verified no-underline hover:border-verified/60"
+    >
+      <CheckIcon size={14} />
+      Valid credential · {passed} of {report.checks.length} checks
+      <span className="sr-only">, checked live on QoreChain testnet. Open the verification report.</span>
+    </Link>
+  );
+}
+
+/** "Live on QoreChain testnet · block n", hidden entirely when the latest block can't be read. */
+function LiveLine(): JSX.Element | null {
+  const [block, setBlock] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    const read = async (): Promise<void> => {
+      const height = await latestBlockHeight();
+      if (active && height !== null) setBlock(height);
+    };
+    void read();
+    const id = window.setInterval(() => void read(), BLOCK_REFRESH_MS);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, []);
+  if (block === null) return null;
+  return (
+    <p className="flex items-baseline gap-2 text-sm text-secondary">
+      <span aria-hidden="true" className="size-2 shrink-0 translate-y-[-1px] rounded-full bg-verified" />
+      <span>
+        Live on QoreChain testnet · latest block{" "}
+        <span className="font-mono tabular-nums">{block.toLocaleString("en-GB")}</span>
+      </span>
+    </p>
+  );
+}
+
+/* ---------- 1. Hero ---------- */
+
+// The document column is wide enough (≥ 36rem at 1280px) for the landscape certificate layout.
+const HERO_GRID = "grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-14";
+
+function Hero(): JSX.Element {
+  const demo = useDemoCertificate();
+  return (
+    <>
+      <section aria-labelledby="hero-heading" className="relative isolate">
+        {/* The black band stops short of the bottom, so the certificate overlaps its edge. */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-16 -z-10 bg-ink lg:bottom-24" />
+        <Container className={`${HERO_GRID} pt-12 sm:pt-16 lg:pt-20`}>
+          <div className="flex min-w-0 flex-col gap-6 lg:self-center lg:pb-36">
+            <h1 id="hero-heading" className="text-4xl leading-[1.1] font-semibold tracking-tight text-surface sm:text-5xl">
+              Prove what you've done.
+            </h1>
+            <p className="max-w-[60ch] text-lg text-surface/80">
+              Credora turns a confirmed achievement into a certificate signed with a post-quantum key and recorded on
+              QoreChain. Anyone can check it in seconds, without an account.
+            </p>
+            <CheckCertificateForm buttonLabel="Check a credential" onDark />
+            <p>
+              <Link
+                to="/credentials/new"
+                className="inline-flex min-h-11 items-center font-medium text-violet-on-black hover:text-surface"
+              >
+                Submit an experience
+              </Link>
+            </p>
+          </div>
+          <div className="relative min-w-0 lg:self-end">
+            <DemoDocument demo={demo} />
+          </div>
+        </Container>
+      </section>
+      <Container className={`${HERO_GRID} mt-4 gap-y-3`}>
+        <div className="order-2 lg:order-1">
+          <LiveLine />
+        </div>
+        <div className="order-1 min-h-9 lg:order-2">
+          <DemoBadge demo={demo} />
+        </div>
+      </Container>
+    </>
   );
 }
 
@@ -93,100 +203,17 @@ export function Landing(): JSX.Element {
   useScrollToHash();
 
   return (
-    <div className="flex flex-col gap-24 sm:gap-32">
-      <section aria-label="Introduction" className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
-        <div className="flex min-w-0 flex-col gap-6 lg:pt-10">
-          <h1 className="text-3xl font-semibold sm:text-4xl">Prove what you've done.</h1>
-          <p className="text-lg text-secondary">
-            Credora turns a confirmed achievement into a certificate signed with a post-quantum key and recorded on
-            QoreChain. Anyone can check it in seconds, without an account.
-          </p>
-          <CheckCertificateForm />
-          <p>
-            <Link to="/credentials/new">Submit an experience</Link>
-          </p>
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-5">
-          <CertificateDocument
-            specimen
-            seed={SPECIMEN_SEED}
-            holder="qor1…specimen"
-            issuer="qor1…specimen"
-            title="Frontend Engineer"
-            category="Work experience"
-            dates="Jan 2025 – Oct 2026"
-          />
-          <ExampleChecks />
-        </div>
-      </section>
-
-      <LiveStats />
-
-      <Problem />
-
-      <section
-        id="why-post-quantum"
-        aria-labelledby="pq-heading"
-        className="scroll-mt-24 rounded-panel border border-line bg-surface p-6 sm:p-10"
-      >
-        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div className="flex flex-col gap-3">
-            <h2 id="pq-heading" className="text-2xl font-semibold sm:text-3xl">
-              Why post-quantum
-            </h2>
-            <p className="text-lg text-secondary">
-              A degree or a job reference needs to stay trustworthy for decades. Today's signatures could be forged once
-              quantum computers mature — so a certificate signed now could be faked later. Credora certificates are
-              signed with ML-DSA-87, a post-quantum standard (NIST FIPS 204), and QoreChain checks that signature
-              itself.
-            </p>
-          </div>
-          <ul className="flex flex-wrap gap-2 lg:flex-col lg:items-stretch">
-            {["ML-DSA-87 signature", "NIST FIPS 204", "Checked by QoreChain"].map((fact) => (
-              <li
-                key={fact}
-                className="inline-flex items-center gap-2 rounded-control border border-line bg-subtle px-3 py-2 text-sm"
-              >
-                <CheckIcon size={14} className="shrink-0 text-verified" />
-                {fact}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-24">
-        <h2 id="how-heading" className="text-2xl font-semibold sm:text-3xl">
-          How it works
-        </h2>
-        <ol className="mt-8 grid gap-4 lg:grid-cols-4">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="flex gap-4 rounded-panel border border-line bg-surface p-5 lg:flex-col lg:gap-3">
-              <span
-                aria-hidden="true"
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-violet font-semibold text-violet"
-              >
-                {i + 1}
-              </span>
-              <div className="flex flex-col gap-1">
-                <h3 className="text-lg font-semibold">
-                  <span className="sr-only">Step {i + 1}: </span>
-                  {step.title}
-                </h3>
-                <p className="text-secondary">{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <Audiences />
-      <UnderTheHood />
-      <TryIt />
-      <Proves />
-      <Faq />
-      <ClosingCta />
+    <div className="flex flex-col">
+      <Hero />
+      <Container className="flex flex-col gap-24 pt-24 pb-24 sm:gap-32 sm:pt-32">
+        <Problem />
+        <HowItWorks />
+        <Audiences />
+        <PostQuantum />
+        <TryIt />
+        <Faq />
+        <ClosingCta />
+      </Container>
     </div>
   );
 }

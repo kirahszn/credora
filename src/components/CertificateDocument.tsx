@@ -103,7 +103,9 @@ export function CertificateDocument({
         />
       )}
 
-      <div className="relative flex flex-col gap-6 px-7 py-8 @xl:aspect-[1.414/1] @xl:justify-between @xl:px-12 @xl:py-11">
+      {/* Three groups: letterhead / title + parties / dates row with the seal. On wide documents the
+          spare height of the 1.414:1 sheet sits around the middle group, never inside it. */}
+      <div className="relative flex flex-col gap-6 px-7 py-8 @xl:aspect-[1.414/1] @xl:justify-between @xl:gap-8 @xl:px-[clamp(3rem,7cqw,4.5rem)] @xl:py-[clamp(2.5rem,6cqw,4rem)]">
         <div className="flex items-start justify-between gap-4">
           <span className="inline-flex items-center gap-2 text-sm font-semibold">
             <SealMark size={20} />
@@ -119,20 +121,22 @@ export function CertificateDocument({
           </span>
         </div>
 
-        <div className={`flex flex-col gap-1 ${revoked ? "pr-32 @xl:pr-52" : ""}`}>
-          <p className="text-sm text-doc-muted">Certificate of</p>
-          {/* Fraunces: certificate titles only. */}
-          <h3 className="font-serif text-[1.75rem] leading-tight font-semibold break-words @xl:text-[2.5rem]">
-            {title}
-          </h3>
+        <div className="flex flex-col gap-6 @xl:gap-7">
+          <div className={`flex flex-col gap-1 ${revoked ? "pr-32 @xl:pr-52" : ""}`}>
+            <p className="text-sm text-doc-muted">Certificate of</p>
+            {/* Fraunces: certificate titles only. */}
+            <h3 className="font-serif text-[1.75rem] leading-tight font-semibold break-words @xl:text-[clamp(2.5rem,6cqw,3.5rem)]">
+              {title}
+            </h3>
+          </div>
+
+          <dl className="grid gap-4 @lg:grid-cols-2">
+            <Party label="Awarded to" address={holder} specimen={specimen} />
+            <Party label="Issued by" address={issuer} specimen={specimen} />
+          </dl>
         </div>
 
-        <dl className="grid gap-4 @lg:grid-cols-2">
-          <Party label="Awarded to" address={holder} specimen={specimen} />
-          <Party label="Issued by" address={issuer} specimen={specimen} />
-        </dl>
-
-        <div className="flex flex-col gap-6 @xl:flex-row @xl:items-end @xl:justify-between">
+        <div className="flex flex-col gap-6 @xl:flex-row @xl:items-end @xl:justify-between @xl:border-t @xl:border-doc-muted/25 @xl:pt-6">
           <dl className="flex flex-wrap gap-x-8 gap-y-3">
             <Field label="Dates">{dates}</Field>
             <Field label="Issued on">{issuedAt ?? notIssued}</Field>

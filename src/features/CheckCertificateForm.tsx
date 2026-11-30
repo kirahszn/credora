@@ -30,6 +30,8 @@ type CheckCertificateFormProps = {
   label?: string;
   /** Stack the input and button (for narrow cards). */
   stacked?: boolean;
+  /** On the black hero band: error text in a light red that stays readable there. */
+  onDark?: boolean;
 };
 
 export function CheckCertificateForm({
@@ -37,6 +39,7 @@ export function CheckCertificateForm({
   buttonLabel = "Check certificate",
   label,
   stacked = false,
+  onDark = false,
 }: CheckCertificateFormProps): JSX.Element {
   const navigate = useNavigate();
   const inputId = useId();
@@ -80,7 +83,10 @@ export function CheckCertificateForm({
         </Button>
       </div>
       {error && (
-        <p id={`${inputId}-error`} className="flex items-center gap-1.5 text-sm text-revoked">
+        <p
+          id={`${inputId}-error`}
+          className={`flex items-center gap-1.5 text-sm ${onDark ? "text-[#FDA29B]" : "text-revoked"}`}
+        >
           <AlertIcon />
           {error}
         </p>

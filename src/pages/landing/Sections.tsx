@@ -1,28 +1,37 @@
+import { Link } from "react-router";
+
 import { ButtonLink } from "../../components/Button.js";
 import { HashText } from "../../components/HashText.js";
-import { CheckIcon, CrossIcon } from "../../components/Icons.js";
+import { EditFileIcon, HourglassIcon, PersonIcon, ClockIcon } from "../../components/Icons.js";
 import { DEMO_CERTIFICATES, EVIDENCE } from "../../content/evidence.js";
 import { EXPLORER_URL } from "../../lib/qorechain.js";
-import { TITLES, type CheckKey } from "../../lib/verify.js";
 import { Section } from "./parts.js";
 
-/* ---------- 3. The problem ---------- */
+/* ---------- 2. The problem ---------- */
 
 const PROBLEMS = [
-  { title: "Self-reported", body: "CVs rely on what people say about themselves." },
-  { title: "Slow to verify", body: "Recruiters email past employers and wait days." },
-  { title: "Easy to forge", body: "PDFs and paper certificates can be edited." },
-  { title: "Built to last", body: "Credentials must stay checkable for decades." },
+  { title: "Self-reported", body: "CVs rely on what people say about themselves.", Icon: PersonIcon },
+  { title: "Slow to verify", body: "Recruiters email past employers and wait days.", Icon: ClockIcon },
+  { title: "Easy to forge", body: "PDFs and paper certificates can be edited.", Icon: EditFileIcon },
+  { title: "Built to last", body: "Credentials must stay checkable for decades.", Icon: HourglassIcon },
 ];
 
 export function Problem(): JSX.Element {
   return (
     <Section id="problem" label="The problem" title="Experience is easy to claim and hard to check.">
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {PROBLEMS.map((p) => (
-          <li key={p.title} className="rounded-panel border border-line bg-surface p-5">
-            <h3 className="font-semibold">{p.title}</h3>
-            <p className="mt-1 text-secondary">{p.body}</p>
+      <ul className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
+        {PROBLEMS.map(({ title, body, Icon }) => (
+          <li key={title} className="flex gap-4">
+            <span
+              aria-hidden="true"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-violet-tint text-violet"
+            >
+              <Icon size={20} />
+            </span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <h3 className="font-semibold">{title}</h3>
+              <p className="text-secondary">{body}</p>
+            </div>
           </li>
         ))}
       </ul>
@@ -30,7 +39,42 @@ export function Problem(): JSX.Element {
   );
 }
 
-/* ---------- 6. Built for three people ---------- */
+/* ---------- 3. How it works ---------- */
+
+const STEPS = [
+  { title: "Submit", body: "You describe the experience and name who can confirm it." },
+  { title: "Approve", body: "The issuer reviews it and approves from their QoreX wallet." },
+  { title: "Record", body: "The approval is signed twice, classical and ML-DSA-87, and written to QoreChain." },
+  { title: "Verify", body: "Anyone opens the link or scans the QR code and sees each check pass or fail." },
+];
+
+export function HowItWorks(): JSX.Element {
+  return (
+    <Section id="how-it-works" title="How it works">
+      <ol className="grid gap-8 lg:grid-cols-4 lg:gap-10">
+        {STEPS.map((step, i) => (
+          <li key={step.title} className="flex gap-4 lg:flex-col lg:border-t lg:border-line-strong lg:pt-6">
+            <span
+              aria-hidden="true"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-violet font-semibold text-violet tabular-nums"
+            >
+              {i + 1}
+            </span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <h3 className="text-lg font-semibold">
+                <span className="sr-only">Step {i + 1}: </span>
+                {step.title}
+              </h3>
+              <p className="text-secondary">{step.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  );
+}
+
+/* ---------- 4. Built for three people ---------- */
 
 const AUDIENCES = [
   {
@@ -42,13 +86,13 @@ const AUDIENCES = [
   {
     title: "Issuers",
     body: "Review requests addressed to you and sign the ones you can vouch for.",
-    action: "Open issuer inbox",
+    action: "Open the issuer inbox",
     to: "/inbox",
   },
   {
     title: "Verifiers",
-    body: "Check any certificate in seconds. No wallet, no account.",
-    action: "Check a certificate",
+    body: "Check any credential in seconds. No wallet, no account.",
+    action: "Check a credential",
     to: "/verify",
   },
 ];
@@ -56,16 +100,16 @@ const AUDIENCES = [
 export function Audiences(): JSX.Element {
   return (
     <Section id="who" title="Built for three people">
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="grid gap-8 md:grid-cols-3 md:gap-10">
         {AUDIENCES.map((a) => (
-          <li key={a.title} className="flex flex-col gap-4 rounded-panel border border-line bg-surface p-6">
-            <div className="flex flex-1 flex-col gap-2">
-              <h3 className="text-lg font-semibold">{a.title}</h3>
-              <p className="text-secondary">{a.body}</p>
-            </div>
-            <ButtonLink to={a.to} variant="secondary" className="w-full sm:w-auto sm:self-start">
-              {a.action}
-            </ButtonLink>
+          <li key={a.title} className="flex flex-col gap-2 border-t border-line-strong pt-6">
+            <h3 className="text-lg font-semibold">{a.title}</h3>
+            <p className="flex-1 text-secondary">{a.body}</p>
+            <p className="mt-2">
+              <Link to={a.to} className="inline-flex min-h-11 items-center font-medium">
+                {a.action}
+              </Link>
+            </p>
           </li>
         ))}
       </ul>
@@ -73,141 +117,94 @@ export function Audiences(): JSX.Element {
   );
 }
 
-/* ---------- 7. Under the hood ---------- */
+/* ---------- 5. Why post-quantum + under the hood ---------- */
 
 const ACTIONS = [
-  { action: "Submit claim", route: "Holder to issuer", memo: "credora:v1:claim:<claim fingerprint>" },
-  { action: "Reject", route: "Issuer to holder", memo: "credora:v1:reject:<claim fingerprint>" },
-  { action: "Issue", route: "Issuer to holder", memo: "credora:v1:issue:<certificate fingerprint>" },
-  { action: "Revoke", route: "Issuer to holder", memo: "credora:v1:revoke:<certificate fingerprint>" },
+  { action: "Submit claim", memo: "credora:v1:claim:<claim fingerprint>" },
+  { action: "Reject", memo: "credora:v1:reject:<claim fingerprint>" },
+  { action: "Issue", memo: "credora:v1:issue:<certificate fingerprint>" },
+  { action: "Revoke", memo: "credora:v1:revoke:<certificate fingerprint>" },
 ];
 
-/** Same wording as the pass results on the verification page (src/lib/verify.ts). */
-const CHECKS: { key: CheckKey; body: string }[] = [
-  { key: "found", body: "QoreChain has a successful transaction whose memo names exactly this certificate ID." },
-  { key: "unchanged", body: "Re-hashing the certificate's details in your browser gives exactly its certificate ID." },
-  {
-    key: "pqc",
-    body: "The transaction carries a 4627-byte ML-DSA-87 signature, and QoreChain recorded it as verified for the issuer.",
-  },
-  {
-    key: "signer",
-    body: "The issuer signed it from their own account, and their registered post-quantum key is the same one recorded at issue.",
-  },
-  { key: "revocation", body: "The issuer's transactions on QoreChain since the issue contain no revocation of this certificate." },
-];
-
-function ActionsTable(): JSX.Element {
+export function PostQuantum(): JSX.Element {
   return (
-    <>
-      {/* Desktop/tablet: a table. */}
-      <div className="hidden overflow-hidden rounded-panel border border-line md:block">
-        <table className="w-full text-left">
-          <caption className="sr-only">Credora actions and the transactions that record them</caption>
-          <thead className="bg-subtle text-sm text-secondary">
-            <tr>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Action
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Sent
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium">
-                Memo
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line bg-surface">
-            {ACTIONS.map((a) => (
-              <tr key={a.action}>
-                <th scope="row" className="px-4 py-3 font-semibold">
-                  {a.action}
-                </th>
-                <td className="px-4 py-3 text-secondary">{a.route}</td>
-                <td className="px-4 py-3">
-                  <code className="font-mono text-sm break-words">{a.memo}</code>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {/* Phone: stacked cards with the same content. */}
-      <ul className="flex flex-col gap-3 md:hidden">
-        {ACTIONS.map((a) => (
-          <li key={a.action} className="rounded-panel border border-line bg-surface p-4">
-            <p className="font-semibold">{a.action}</p>
-            <p className="text-sm text-secondary">{a.route}</p>
-            <code className="mt-2 block font-mono text-sm break-words">{a.memo}</code>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-export function UnderTheHood(): JSX.Element {
-  return (
-    <Section
-      id="under-the-hood"
-      label="For technical readers"
-      title="Under the hood"
-      intro="What actually happens on QoreChain, and what a verifier's browser checks."
-    >
-      <div className="flex flex-col gap-14">
+    <section id="why-post-quantum" aria-labelledby="pq-heading" className="scroll-mt-24">
+      <div className="grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
         <div className="flex flex-col gap-4">
-          <h3 className="text-xl font-semibold">Every action is a signed transaction</h3>
-          <ActionsTable />
-          <p className="text-secondary">
-            Each is signed with secp256k1 and ML-DSA-87. QoreChain verifies both before accepting it, and Credora's
-            server re-checks the transaction before saving anything.
+          <p className="text-sm font-medium text-violet">Why post-quantum</p>
+          <h2 id="pq-heading" className="text-2xl font-semibold text-balance sm:text-3xl">
+            Trust that has to last for decades
+          </h2>
+          <p className="max-w-[70ch] text-lg text-secondary">
+            A degree or a job reference needs to stay trustworthy for decades. Today's signatures could be forged once
+            quantum computers mature, so a certificate signed now could be faked later.
+          </p>
+          <p className="max-w-[70ch] text-lg text-secondary">
+            Credora certificates are signed with ML-DSA-87, a post-quantum standard (NIST FIPS 204), alongside the usual
+            classical signature. QoreChain verifies the post-quantum signature itself before it accepts the transaction.
           </p>
         </div>
 
-        <div className="flex flex-col gap-4">
-          <h3 className="text-xl font-semibold">The five checks a verifier runs</h3>
-          <ol className="flex flex-col gap-3">
-            {CHECKS.map((c, i) => (
-              <li key={c.key} className="flex gap-4 rounded-panel border border-line bg-surface p-4">
-                <span
-                  aria-hidden="true"
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-violet text-sm font-semibold text-violet"
-                >
-                  {i + 1}
-                </span>
-                <div className="min-w-0">
-                  <p className="font-semibold">{TITLES[c.key]}</p>
-                  <p className="text-secondary">{c.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <div id="under-the-hood" className="flex min-w-0 scroll-mt-24 flex-col gap-10">
+          <div className="flex flex-col gap-3">
+            <h3 className="text-lg font-semibold">Every action is a signed transaction</h3>
+            <div className="overflow-hidden rounded-panel border border-line bg-surface">
+              <table className="w-full table-fixed text-left text-sm">
+                <caption className="sr-only">Credora actions and the memos of the transactions that record them</caption>
+                <thead className="bg-subtle text-secondary">
+                  <tr>
+                    <th scope="col" className="w-28 px-4 py-2.5 font-medium sm:w-32">
+                      Action
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 font-medium">
+                      Memo
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {ACTIONS.map((a) => (
+                    <tr key={a.action}>
+                      <th scope="row" className="px-4 py-2.5 align-top font-medium">
+                        {a.action}
+                      </th>
+                      <td className="px-4 py-2.5">
+                        <code className="font-mono text-[0.8125rem] [overflow-wrap:anywhere]">{a.memo}</code>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-sm text-secondary">
+              Each is signed with secp256k1 and ML-DSA-87. QoreChain verifies both, and Credora's server re-checks the
+              transaction before saving anything.
+            </p>
+          </div>
 
-        <div className="flex flex-col gap-4">
-          <h3 className="text-xl font-semibold">Real evidence on testnet</h3>
-          <ul className="flex flex-col gap-3">
-            {EVIDENCE.map((e) => (
-              <li key={e.txHash} className="flex flex-col gap-1 rounded-panel border border-line bg-surface p-4">
-                <p className="font-semibold">{e.label}</p>
-                <HashText value={e.txHash} full className="text-sm" />
-                <p className="text-sm text-secondary">
-                  Search it on{" "}
-                  <a href={EXPLORER_URL} target="_blank" rel="noreferrer">
-                    explore.qore.network
-                  </a>{" "}
-                  (testnet).
-                </p>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-3">
+            <h3 className="text-lg font-semibold">Real evidence on testnet</h3>
+            <ul className="divide-y divide-line rounded-panel border border-line bg-surface">
+              {EVIDENCE.map((e) => (
+                <li key={e.txHash} className="flex min-w-0 flex-col gap-1 px-4 py-3">
+                  <p className="font-medium">{e.label}</p>
+                  <HashText value={e.txHash} className="text-sm" />
+                  <p className="text-sm text-secondary">
+                    Search on{" "}
+                    <a href={EXPLORER_URL} target="_blank" rel="noreferrer">
+                      explore.qore.network
+                    </a>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
-    </Section>
+    </section>
   );
 }
 
-/* ---------- 8. Try it yourself ---------- */
+/* ---------- 6. Try it yourself ---------- */
 
 export function TryIt(): JSX.Element {
   const { revoked, valid } = DEMO_CERTIFICATES;
@@ -215,25 +212,28 @@ export function TryIt(): JSX.Element {
     <Section
       id="try-it"
       title="Try it yourself"
-      intro="Open a real certificate's verification page and watch each check run against QoreChain in your browser."
+      intro="Open a real credential's verification page and watch each check run against QoreChain in your browser."
     >
       <div className="flex flex-col gap-3 sm:flex-row">
         {valid && (
           <ButtonLink to={`/verify/${valid}`} className="w-full sm:w-auto">
-            Check a valid certificate
+            Check a valid credential
           </ButtonLink>
         )}
         {revoked && (
           <ButtonLink to={`/verify/${revoked}`} variant={valid ? "secondary" : "primary"} className="w-full sm:w-auto">
-            Check a revoked certificate
+            Check a revoked credential
           </ButtonLink>
         )}
       </div>
+      <p className="mt-4 text-secondary">
+        Or drop a certificate file on the <Link to="/verify">verify page</Link>.
+      </p>
     </Section>
   );
 }
 
-/* ---------- 10. FAQ ---------- */
+/* ---------- 7. FAQ and closing call to action ---------- */
 
 const FAQ = [
   {
@@ -266,27 +266,25 @@ const FAQ = [
 export function Faq(): JSX.Element {
   return (
     <Section id="faq" title="Questions">
-      <div className="flex flex-col gap-3">
+      <div className="divide-y divide-line border-y border-line">
         {FAQ.map((item) => (
-          <details key={item.q} className="group rounded-panel border border-line bg-surface">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-panel px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+          <details key={item.q} className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
               {item.q}
               <span
                 aria-hidden="true"
-                className="inline-flex size-6 shrink-0 items-center justify-center text-xl leading-none text-violet transition-transform group-open:rotate-45"
+                className="inline-flex size-6 shrink-0 items-center justify-center text-xl leading-none text-violet transition-transform group-open:rotate-45 motion-reduce:transition-none"
               >
                 +
               </span>
             </summary>
-            <p className="px-5 pb-5 text-secondary">{item.a}</p>
+            <p className="max-w-[70ch] pb-5 text-secondary">{item.a}</p>
           </details>
         ))}
       </div>
     </Section>
   );
 }
-
-/* ---------- 11. Closing call to action ---------- */
 
 export function ClosingCta(): JSX.Element {
   return (
@@ -299,53 +297,9 @@ export function ClosingCta(): JSX.Element {
           Submit an experience
         </ButtonLink>
         <ButtonLink to="/verify" variant="secondary" className="w-full sm:w-auto">
-          Check a certificate
+          Check a credential
         </ButtonLink>
       </div>
     </section>
-  );
-}
-
-/* ---------- 9. Proves / doesn't prove ---------- */
-
-const PROVES = [
-  "Which account issued the certificate",
-  "That nothing has been changed since",
-  "That the signature is post-quantum and checked by the chain",
-  "Whether it has been revoked",
-];
-
-const DOES_NOT_PROVE = [
-  "That the issuer is who they say they are — their address is always shown so you can judge",
-];
-
-export function Proves(): JSX.Element {
-  return (
-    <Section id="proves" title="What Credora proves, and what it doesn't">
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-panel border border-line bg-surface p-6">
-          <h3 className="text-lg font-semibold">It proves</h3>
-          <ul className="mt-3 flex flex-col gap-2">
-            {PROVES.map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <CheckIcon className="mt-1 shrink-0 text-verified" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="rounded-panel border border-line bg-surface p-6">
-          <h3 className="text-lg font-semibold">It doesn't prove</h3>
-          <ul className="mt-3 flex flex-col gap-2">
-            {DOES_NOT_PROVE.map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <CrossIcon className="mt-1 shrink-0 text-secondary" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </Section>
   );
 }

@@ -1,10 +1,9 @@
 import { EmptyState } from "../components/EmptyState.js";
 import { CheckCertificateForm } from "../features/CheckCertificateForm.js";
+import { CheckFileForm } from "../features/CheckFileForm.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { PageColumn } from "../layout/AppShell.js";
 
-// Dev note: real verification arrives in Stage 8. This page only collects the
-// link or ID and routes to /verify/:certId.
 export function Verify(): JSX.Element {
   useDocumentTitle("Check a certificate");
   return (
@@ -16,9 +15,12 @@ export function Verify(): JSX.Element {
         </p>
       </div>
       <CheckCertificateForm />
+      <div className="border-t border-line pt-6">
+        <CheckFileForm />
+      </div>
       <EmptyState
         title="Nothing checked yet"
-        description="Once you paste a link or ID, you'll see each check pass or fail, with a plain explanation of what it means."
+        description="Once you paste a link or ID, or choose a certificate file, you'll see each check pass or fail, with a plain explanation of what it means."
       />
     </PageColumn>
   );

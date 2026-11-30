@@ -93,6 +93,15 @@ export async function getCertificate(certHash: string): Promise<CertificateWithD
   }
 }
 
+export async function revokeCertificate(certHash: string, txHash: string): Promise<Certificate> {
+  return (
+    await request<{ certificate: Certificate }>(`/api/certificates/${encodeURIComponent(certHash)}/revoke`, {
+      method: "POST",
+      body: JSON.stringify({ txHash }),
+    })
+  ).certificate;
+}
+
 export async function rejectClaim(claimHash: string, txHash: string): Promise<Claim> {
   return (
     await request<{ claim: Claim }>(`/api/claims/${encodeURIComponent(claimHash)}/reject`, {

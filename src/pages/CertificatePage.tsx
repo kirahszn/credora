@@ -8,6 +8,7 @@ import { EmptyState } from "../components/EmptyState.js";
 import { HashText } from "../components/HashText.js";
 import { Panel } from "../components/Panel.js";
 import { StatusPill } from "../components/StatusPill.js";
+import { CertificateActions } from "../features/CertificateActions.js";
 import { LoadError, Loading } from "../features/LoadState.js";
 import { useAsync } from "../hooks/useAsync.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
@@ -52,10 +53,10 @@ function NotFound({ certHash }: { certHash: string }): JSX.Element {
   );
 }
 
-/** /certificates/:certHash — the issued certificate. Verification checks arrive in Stage 8. */
+/** /certificates/:certHash — the issued certificate. Independent checks live on /verify/:certHash. */
 export function CertificatePage(): JSX.Element {
   const { certHash = "" } = useParams();
-  const { data, error, loading, reload } = useAsync(() => getCertificate(certHash.toLowerCase()), [certHash]);
+  const { data, error, loading, reload, setData } = useAsync(() => getCertificate(certHash.toLowerCase()), [certHash]);
   const payload = data ? parsePayload(data.certificate) : null;
   useDocumentTitle(payload ? payload.title : "Certificate");
 
@@ -97,6 +98,13 @@ export function CertificatePage(): JSX.Element {
           {categoryLabel(payload)}, {formatDateRange(payload.start_date, payload.end_date)}
         </p>
       </div>
+
+      <CertificateActions
+        certificate={certificate}
+        payload={payload}
+        description={description}
+        onRevoked={(revoked) => setData({ certificate: revoked, description })}
+      />
 
       <CertificateDocument
         seed={certificate.certHash}
@@ -146,7 +154,9 @@ export function CertificatePage(): JSX.Element {
         </dl>
       </Panel>
 
-      <p className="text-sm text-ink-muted">Independent verification page coming next.</p>
+      <p className="text-sm text-ink-muted">
+        Credora proves which account issued this. It doesn't prove the issuer's real-world identity.
+      </p>
     </div>
   );
 }

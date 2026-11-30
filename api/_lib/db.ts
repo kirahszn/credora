@@ -188,6 +188,28 @@ export async function approveAndInsertCertificate(row: ApproveAndIssueRow): Prom
   return rows[0] ? toCertificate(rows[0]) : null;
 }
 
+/**
+ * In ONE statement: mark the certificate revoked and its claim 'revoked'. The certificate row is
+ * never deleted. Returns null when it was already revoked (nothing written).
+ */
+export async function revokeCertificateRow(certHash: string, txHash: string, revokedAt: string | null): Promise<Certificate | null> {
+  const rows = await query<CertificateRow>(
+    `WITH revoked AS (
+       UPDATE certificates
+          SET revoked = true, revoke_tx = $2, revoked_at = COALESCE($3::timestamptz, now())
+        WHERE cert_hash = $1 AND revoked = false
+        RETURNING *
+     ), claim AS (
+       UPDATE claims SET status = 'revoked'
+        WHERE claim_hash IN (SELECT claim_hash FROM revoked)
+        RETURNING claim_hash
+     )
+     SELECT ${CERT_COLUMNS} FROM revoked`,
+    [certHash, txHash, revokedAt],
+  );
+  return rows[0] ? toCertificate(rows[0]) : null;
+}
+
 export async function findClaim(claimHash: string): Promise<Claim | null> {
   const rows = await query<ClaimRow>(`SELECT ${CLAIM_COLUMNS} FROM claims WHERE claim_hash = $1`, [claimHash]);
   return rows[0] ? toClaim(rows[0]) : null;

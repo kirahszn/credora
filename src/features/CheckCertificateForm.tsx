@@ -5,17 +5,22 @@ import { Button } from "../components/Button.js";
 import { CONTROL_CLASSES } from "../components/Field.js";
 import { AlertIcon } from "../components/Icons.js";
 
-/** Accepts a full Credora link (…/verify/<id>) or a bare certificate ID. */
+/**
+ * Accepts a full Credora link (…/verify/<id> or …/certificates/<id>) or a bare 64-hex certificate ID.
+ * Returns the lowercase ID, or null if the input isn't one of those.
+ */
 export function extractCertificateId(input: string): string | null {
   const text = input.trim();
   if (!text) return null;
-  const match = text.match(/\/verify\/([^/?#\s]+)/);
-  const raw = match?.[1] ?? text;
+  const match = text.match(/\/(?:verify|certificates)\/([^/?#\s]+)/);
+  let raw = match?.[1] ?? text;
   try {
-    return decodeURIComponent(raw).trim() || null;
+    raw = decodeURIComponent(raw);
   } catch {
-    return raw;
+    // keep as typed
   }
+  const id = raw.trim().toLowerCase();
+  return /^[0-9a-f]{64}$/.test(id) ? id : null;
 }
 
 export function CheckCertificateForm({ defaultValue = "" }: { defaultValue?: string }): JSX.Element {
@@ -26,9 +31,13 @@ export function CheckCertificateForm({ defaultValue = "" }: { defaultValue?: str
 
   function onSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (!value.trim()) {
+      setError("Paste a certificate link or ID first.");
+      return;
+    }
     const id = extractCertificateId(value);
     if (!id) {
-      setError("Paste a certificate link or ID first.");
+      setError("That doesn't look like a certificate link or ID. An ID is 64 characters of 0–9 and a–f.");
       return;
     }
     setError(null);

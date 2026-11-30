@@ -3,13 +3,12 @@ import { useParams } from "react-router";
 
 import { Button, ButtonLink } from "../components/Button.js";
 import { HashText } from "../components/HashText.js";
-import { AlertIcon, CheckIcon } from "../components/Icons.js";
+import { CheckIcon } from "../components/Icons.js";
 import { Panel } from "../components/Panel.js";
-import { StepProgress } from "../components/StepProgress.js";
-import { TechnicalDetails } from "../components/TechnicalDetails.js";
 import { ClaimDetailsView } from "../features/ClaimDetailsView.js";
 import { LoadError, Loading } from "../features/LoadState.js";
-import { progressSteps, useMemoTxFlow } from "../features/useMemoTxFlow.js";
+import { TxPanel } from "../features/TxPanel.js";
+import { useMemoTxFlow } from "../features/useMemoTxFlow.js";
 import { useAsync } from "../hooks/useAsync.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { getClaim, issueCertificate, rejectClaim } from "../lib/api.js";
@@ -20,7 +19,6 @@ import { PageColumn } from "../layout/AppShell.js";
 import { useWallet } from "../state/wallet.js";
 import { ClaimNotFound } from "./ClaimNotFound.js";
 
-type Flow = ReturnType<typeof useMemoTxFlow>;
 type Action = "approve" | "reject";
 
 const REJECT_STEPS: [string, string, string] = ["Approve in QoreX", "Confirming on QoreChain", "Saving the decision"];
@@ -46,72 +44,6 @@ function writeStored(key: string, value: string | null): void {
   } catch {
     // Storage unavailable; the value still lives in memory for this page.
   }
-}
-
-/** Confirmation text, step progress, errors and the action buttons for one tx flow. */
-function TxPanel({
-  flow,
-  steps,
-  explanation,
-  confirmLabel,
-  onRun,
-  onCancel,
-  onDiscard,
-}: {
-  flow: Flow;
-  steps: [string, string, string];
-  explanation: string;
-  confirmLabel: string;
-  onRun: () => void;
-  onCancel: () => void;
-  onDiscard: () => void;
-}): JSX.Element {
-  const { state, busy } = flow;
-  const retryLabel =
-    state.txHash && state.failedAt === "saving" && !state.permanent
-      ? "Try saving again"
-      : state.txHash && state.failedAt === "confirming"
-        ? "Check again"
-        : null;
-
-  return (
-    <div className="flex flex-col gap-3 rounded-panel border border-line px-4 py-4">
-      <p>{explanation}</p>
-      {(busy || state.failedAt) && <StepProgress steps={progressSteps(state, steps)} />}
-      {state.error && (
-        <div role="alert" className="flex flex-col gap-2">
-          <p className="flex items-start gap-2 text-sm">
-            <AlertIcon className="mt-0.5 shrink-0 text-seal-red" />
-            <span>
-              {state.error}
-              {state.txHash &&
-                state.failedAt === "saving" &&
-                !state.permanent &&
-                " Your transaction is already on QoreChain, so trying again won't send another one."}
-            </span>
-          </p>
-          <TechnicalDetails detail={state.detail} />
-        </div>
-      )}
-      <div className="flex flex-wrap gap-3">
-        {!(state.permanent && state.txHash) && (
-          <Button onClick={onRun} loading={busy}>
-            {busy ? steps[["signing", "confirming", "saving"].indexOf(state.step)] : (retryLabel ?? confirmLabel)}
-          </Button>
-        )}
-        {!busy && !state.txHash && (
-          <Button variant="ghost" onClick={onCancel}>
-            Cancel
-          </Button>
-        )}
-        {!busy && state.permanent && state.txHash && (
-          <Button variant="ghost" onClick={onDiscard}>
-            Discard this attempt
-          </Button>
-        )}
-      </div>
-    </div>
-  );
 }
 
 function ReviewActions({

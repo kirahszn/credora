@@ -5,7 +5,7 @@ import { HashText } from "../../components/HashText.js";
 import { EditFileIcon, HourglassIcon, PersonIcon, ClockIcon } from "../../components/Icons.js";
 import { DEMO_CERTIFICATES, EVIDENCE } from "../../content/evidence.js";
 import { EXPLORER_URL } from "../../lib/qorechain.js";
-import { Section } from "./parts.js";
+import { SECTION_HEADING, Section } from "./parts.js";
 
 /* ---------- 2. The problem ---------- */
 
@@ -99,7 +99,7 @@ const AUDIENCES = [
 
 export function Audiences(): JSX.Element {
   return (
-    <Section id="who" title="Built for three people">
+    <Section id="who-its-for" title="Built for three people">
       <ul className="grid gap-8 md:grid-cols-3 md:gap-10">
         {AUDIENCES.map((a) => (
           <li key={a.title} className="flex flex-col gap-2 border-t border-line-strong pt-6">
@@ -128,11 +128,11 @@ const ACTIONS = [
 
 export function PostQuantum(): JSX.Element {
   return (
-    <section id="why-post-quantum" aria-labelledby="pq-heading" className="scroll-mt-24">
+    <section id="under-the-hood" aria-labelledby="pq-heading" className="scroll-mt-24">
       <div className="grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
         <div className="flex flex-col gap-4">
           <p className="text-sm font-medium text-violet">Why post-quantum</p>
-          <h2 id="pq-heading" className="text-2xl font-semibold text-balance sm:text-3xl">
+          <h2 id="pq-heading" className={`text-balance ${SECTION_HEADING}`}>
             Trust that has to last for decades
           </h2>
           <p className="max-w-[70ch] text-lg text-secondary">
@@ -145,7 +145,7 @@ export function PostQuantum(): JSX.Element {
           </p>
         </div>
 
-        <div id="under-the-hood" className="flex min-w-0 scroll-mt-24 flex-col gap-10">
+        <div className="flex min-w-0 flex-col gap-10">
           <div className="flex flex-col gap-3">
             <h3 className="text-lg font-semibold">Every action is a signed transaction</h3>
             <div className="overflow-hidden rounded-panel border border-line bg-surface">
@@ -289,7 +289,7 @@ export function Faq(): JSX.Element {
 export function ClosingCta(): JSX.Element {
   return (
     <section aria-labelledby="start-heading" className="rounded-panel border border-line bg-surface p-6 sm:p-10">
-      <h2 id="start-heading" className="text-2xl font-semibold sm:text-3xl">
+      <h2 id="start-heading" className={SECTION_HEADING}>
         Start with one experience.
       </h2>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">

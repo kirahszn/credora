@@ -23,7 +23,21 @@ export function extractCertificateId(input: string): string | null {
   return /^[0-9a-f]{64}$/.test(id) ? id : null;
 }
 
-export function CheckCertificateForm({ defaultValue = "" }: { defaultValue?: string }): JSX.Element {
+type CheckCertificateFormProps = {
+  defaultValue?: string;
+  buttonLabel?: string;
+  /** Show the field's label visibly (otherwise it's for screen readers only). */
+  label?: string;
+  /** Stack the input and button (for narrow cards). */
+  stacked?: boolean;
+};
+
+export function CheckCertificateForm({
+  defaultValue = "",
+  buttonLabel = "Check certificate",
+  label,
+  stacked = false,
+}: CheckCertificateFormProps): JSX.Element {
   const navigate = useNavigate();
   const inputId = useId();
   const [value, setValue] = useState(defaultValue);
@@ -46,10 +60,10 @@ export function CheckCertificateForm({ defaultValue = "" }: { defaultValue?: str
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex w-full max-w-xl flex-col gap-2">
-      <label htmlFor={inputId} className="sr-only">
-        Certificate link or ID
+      <label htmlFor={inputId} className={label ? "text-sm font-medium" : "sr-only"}>
+        {label ?? "Certificate link or ID"}
       </label>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className={stacked ? "flex flex-col gap-2" : "flex flex-col gap-2 sm:flex-row"}>
         <input
           id={inputId}
           value={value}
@@ -62,7 +76,7 @@ export function CheckCertificateForm({ defaultValue = "" }: { defaultValue?: str
           aria-describedby={error ? `${inputId}-error` : undefined}
         />
         <Button type="submit" className="shrink-0">
-          Check certificate
+          {buttonLabel}
         </Button>
       </div>
       {error && (

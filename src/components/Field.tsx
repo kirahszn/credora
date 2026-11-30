@@ -4,7 +4,7 @@ import { AlertIcon } from "./Icons.js";
 
 /** Shared classes for text inputs, selects, text areas and date fields. */
 export const CONTROL_CLASSES =
-  "w-full min-h-11 rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-secondary aria-[invalid=true]:border-revoked disabled:bg-subtle disabled:text-secondary";
+  "w-full min-h-11 rounded-control border border-field-border bg-surface px-3 py-2 text-base text-ink placeholder:text-muted hover:border-field-border-hover aria-[invalid=true]:border-revoked disabled:bg-subtle disabled:text-secondary";
 
 export type FieldMessages = { hint?: string; error?: string };
 

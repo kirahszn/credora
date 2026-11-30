@@ -1,6 +1,7 @@
 import { useState } from "react";
 
-import { Button, ButtonLink } from "../components/Button.js";
+import { Button } from "../components/Button.js";
+import { Panel } from "../components/Panel.js";
 import { revokeCertificate } from "../lib/api.js";
 import { sameAddress } from "../lib/address.js";
 import { revokeMemo, type CertificatePayload } from "../lib/canonical.js";
@@ -41,23 +42,37 @@ function downloadCertificateFile(certificate: Certificate, payload: CertificateP
   URL.revokeObjectURL(url);
 }
 
-export function CertificateActions({
+export function DownloadCertificateFileButton({
   certificate,
   payload,
   description,
-  onRevoked,
 }: {
   certificate: Certificate;
   payload: CertificatePayload;
   description: string | null;
-  onRevoked: (certificate: Certificate) => void;
 }): JSX.Element {
+  return (
+    <Button variant="secondary" onClick={() => downloadCertificateFile(certificate, payload, description)}>
+      Download certificate file
+    </Button>
+  );
+}
+
+/** Issuer-only card: revoke with the existing confirm flow. Renders nothing for anyone else. */
+export function ManageCard({
+  certificate,
+  onRevoked,
+}: {
+  certificate: Certificate;
+  onRevoked: (certificate: Certificate) => void;
+}): JSX.Element | null {
   const { address, refresh } = useWallet();
   const flow = useMemoTxFlow();
   const key = revokeTxKey(certificate.certHash);
   const [open, setOpen] = useState(() => hasStoredTx(key));
 
   const canRevoke = address !== null && sameAddress(address, certificate.issuer) && !certificate.revoked;
+  if (!canRevoke) return null;
 
   async function revoke(): Promise<void> {
     const saved = await flow.run(key, {
@@ -74,35 +89,26 @@ export function CertificateActions({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <ButtonLink to={`/verify/${certificate.certHash}`} className="w-full sm:w-auto">
-          Open verification page
-        </ButtonLink>
-        <Button
-          variant="secondary"
-          className="w-full sm:w-auto"
-          onClick={() => downloadCertificateFile(certificate, payload, description)}
-        >
-          Download certificate file
-        </Button>
-        {canRevoke && !open && (
-          <Button variant="ghost" className="w-full sm:w-auto" onClick={() => setOpen(true)} disabled={flow.busy}>
-            Revoke certificate
+    <Panel>
+      <h2 className="text-base font-semibold">Manage</h2>
+      <p className="mt-1 text-sm text-secondary">You issued this credential.</p>
+      <div className="mt-4">
+        {open ? (
+          <TxPanel
+            flow={flow}
+            steps={REVOKE_STEPS}
+            explanation="Revoking marks this certificate as no longer valid. The original record stays on QoreChain. Sends 1 uqor to the holder."
+            confirmLabel="Yes, revoke"
+            onRun={() => void revoke()}
+            onCancel={() => setOpen(false)}
+            onDiscard={() => flow.discard(key)}
+          />
+        ) : (
+          <Button variant="danger" className="w-full" onClick={() => setOpen(true)} disabled={flow.busy}>
+            Revoke credential
           </Button>
         )}
       </div>
-      {canRevoke && open && (
-        <TxPanel
-          flow={flow}
-          steps={REVOKE_STEPS}
-          explanation="Revoking marks this certificate as no longer valid. The original record stays on QoreChain. Sends 1 uqor to the holder."
-          confirmLabel="Yes, revoke"
-          onRun={() => void revoke()}
-          onCancel={() => setOpen(false)}
-          onDiscard={() => flow.discard(key)}
-        />
-      )}
-    </div>
+    </Panel>
   );
 }

@@ -23,7 +23,9 @@
   --color-line: #e7e5ee;
   --color-line-strong: #d6d3e1;
   --color-secondary: #565168; /* secondary text */
-  --color-muted: #7a7590; /* muted text */
+  --color-muted: #716c87; /* muted text (AA on canvas, surface and subtle) */
+  --color-field-border: #8a85a0; /* inputs, selects, textareas, file zones only (3:1+) */
+  --color-field-border-hover: #6f6a86;
   --color-violet: #5b21b6; /* primary buttons, links, active nav, seal */
   --color-violet-hover: #4c1d95;
   --color-violet-tint: #f1edfc; /* selected rows, badges */

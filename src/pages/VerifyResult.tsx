@@ -1,24 +1,22 @@
-import type { ReactNode } from "react";
-import { useLocation, useParams } from "react-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation, useParams } from "react-router";
 
 import { AddressChip } from "../components/AddressChip.js";
-import { Button, ButtonLink } from "../components/Button.js";
+import { Button } from "../components/Button.js";
 import { CertificateDocument } from "../components/CertificateDocument.js";
 import { CheckRow } from "../components/CheckRow.js";
-import { EmptyState } from "../components/EmptyState.js";
 import { HashText } from "../components/HashText.js";
 import { AlertIcon, BanIcon, CheckIcon, CrossIcon } from "../components/Icons.js";
-import { Panel } from "../components/Panel.js";
 import { Spinner } from "../components/Spinner.js";
 import type { VerifyLocationState } from "../features/CheckFileForm.js";
-import { LoadError, Loading } from "../features/LoadState.js";
 import { useAsync } from "../hooks/useAsync.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { getCertificate } from "../lib/api.js";
-import { CATEGORY_LABELS, type CertificatePayload } from "../lib/canonical.js";
+import { CATEGORY_LABELS } from "../lib/canonical.js";
+import { dateOrNull, failedInPlainWords, recordFromApi } from "../lib/certificateView.js";
 import { formatDate, formatDateRange } from "../lib/format.js";
 import { lcdFetchJson } from "../lib/lcd.js";
-import { EXPLORER_URL } from "../lib/qorechain.js";
+import { last4 } from "../lib/qorexErrors.js";
 import {
   isCertificatePayload,
   TITLES,
@@ -26,10 +24,8 @@ import {
   type CertificateRecord,
   type CheckKey,
   type Evidence,
-  type Outcome,
   type VerifyReport,
 } from "../lib/verify.js";
-import { PageColumn } from "../layout/AppShell.js";
 
 const ORDER: CheckKey[] = ["found", "unchanged", "pqc", "signer", "revocation"];
 
@@ -50,69 +46,132 @@ async function loadRecord(certId: string, file: CertificateRecord | null): Promi
     return { ...file, apiRevocation };
   }
   const api = await getCertificate(certId.toLowerCase());
-  if (!api) return null;
-  const c = api.certificate;
-  let payload: unknown = null;
-  try {
-    payload = JSON.parse(c.payload);
-  } catch {
-    // Check 2 reports an unreadable payload.
-  }
-  return {
-    source: "api",
-    certId: c.certHash,
-    payload: payload as CertificatePayload,
-    description: api.description,
-    issueTx: c.issueTx,
-    issuerPqcPubkeySha256: c.issuerPqcPubkeySha256,
-    apiRevocation: { revoked: c.revoked, revokeTx: c.revokeTx, revokedAt: c.revokedAt },
-  };
+  return api ? recordFromApi(api) : null;
 }
 
-function Banner({ outcome, running }: { outcome: Outcome | null; running: boolean }): JSX.Element {
-  if (running || !outcome) {
-    return (
-      <div role="status" className="flex items-center gap-3 rounded-panel border border-line bg-surface px-5 py-4">
-        <Spinner />
-        <p className="font-medium">Checking on QoreChain…</p>
-      </div>
-    );
-  }
-  const styles: Record<Outcome["kind"], { border: string; icon: ReactNode; title: string }> = {
-    valid: { border: "border-verified", icon: <CheckIcon size={20} className="text-verified" />, title: "Valid certificate" },
-    revoked: { border: "border-revoked", icon: <BanIcon size={20} className="text-revoked" />, title: "Revoked" },
-    invalid: { border: "border-revoked", icon: <CrossIcon size={20} className="text-revoked" />, title: "Not valid" },
-    unknown: { border: "border-pending", icon: <AlertIcon size={20} className="text-pending" />, title: "Couldn't finish checking" },
-  };
-  const s = styles[outcome.kind];
-  const detail =
-    outcome.kind === "valid"
-      ? "All five checks passed against QoreChain."
-      : outcome.kind === "revoked"
-        ? `The issuer revoked this certificate${outcome.revokedAt ? ` on ${formatDate(outcome.revokedAt)}` : ""}. The original record stays on QoreChain, but it's no longer valid.`
-        : outcome.kind === "invalid"
-          ? `These checks failed: ${outcome.failed.join(", ")}.`
-          : `These checks couldn't reach QoreChain: ${outcome.unchecked.join(", ")}. Nothing has failed so far, but the certificate isn't confirmed.`;
+/* ---------- Status band ---------- */
+
+type Tone = "verified" | "revoked" | "unverifiable" | "neutral";
+
+const TONE: Record<Tone, string> = {
+  verified: "border-verified/40 bg-verified-tint",
+  revoked: "border-revoked/40 bg-revoked-tint",
+  unverifiable: "border-line-strong bg-unverifiable-tint",
+  neutral: "border-line bg-surface",
+};
+
+const ICON_TONE: Record<Tone, string> = {
+  verified: "text-verified",
+  revoked: "text-revoked",
+  unverifiable: "text-unverifiable",
+  neutral: "text-secondary",
+};
+
+function StatusBand({
+  tone,
+  icon,
+  title,
+  sentence,
+  action,
+}: {
+  tone: Tone;
+  icon: ReactNode;
+  title: string;
+  sentence: ReactNode;
+  action?: ReactNode;
+}): JSX.Element {
   return (
-    <div role="status" className={`flex items-start gap-3 rounded-panel border-2 ${s.border} bg-surface px-4 py-4 sm:px-5`}>
-      <span className="mt-1 shrink-0">{s.icon}</span>
-      <div>
-        <p className="text-xl font-semibold">{s.title}</p>
-        <p className="text-secondary">{detail}</p>
+    <div role="status" className={`flex flex-col gap-4 rounded-panel border px-5 py-5 sm:flex-row sm:items-start sm:px-6 ${TONE[tone]}`}>
+      <span className={`mt-0.5 shrink-0 ${ICON_TONE[tone]}`}>{icon}</span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        <p className="text-secondary">{sentence}</p>
       </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
 
-function EvidenceList({ evidence }: { evidence: Evidence[] }): JSX.Element | null {
-  if (evidence.length === 0) return null;
+function bandFor(report: VerifyReport, record: CertificateRecord, onRetry: () => void): JSX.Element {
+  const payload = isCertificatePayload(record.payload) ? record.payload : null;
+  const { outcome } = report;
+  if (outcome.kind === "valid") {
+    const issuer = payload ? last4(payload.issuer) : "the issuer";
+    const issued = payload ? formatDate(payload.issued_at) : "it was issued";
+    return (
+      <StatusBand
+        tone="verified"
+        icon={<CheckIcon size={28} />}
+        title="Valid credential"
+        sentence={`Issued by ${issuer} and unchanged since ${issued}. It hasn't been revoked.`}
+      />
+    );
+  }
+  if (outcome.kind === "revoked") {
+    const on = dateOrNull(outcome.revokedAt);
+    return (
+      <StatusBand
+        tone="revoked"
+        icon={<BanIcon size={28} />}
+        title="Revoked credential"
+        sentence={`The issuer revoked this credential${on ? ` on ${on}` : ""}. It was valid before then.`}
+      />
+    );
+  }
+  if (outcome.kind === "invalid") {
+    return (
+      <StatusBand
+        tone="revoked"
+        icon={<CrossIcon size={28} />}
+        title="This credential doesn't check out"
+        sentence={failedInPlainWords(report.checks)}
+      />
+    );
+  }
   return (
-    <dl className="mt-2 flex flex-col gap-1 text-sm">
+    <StatusBand
+      tone="unverifiable"
+      icon={<AlertIcon size={28} />}
+      title="We couldn't finish checking"
+      sentence="This doesn't mean the credential is fake. Check your connection and try again."
+      action={
+        <Button variant="secondary" onClick={onRetry}>
+          Check again
+        </Button>
+      }
+    />
+  );
+}
+
+/** "just now" for the first minute, then the time of the check. */
+function useCheckedLabel(checkedAt: number | null): string {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (checkedAt === null) return;
+    const id = window.setInterval(() => tick((n) => n + 1), 15_000);
+    return () => window.clearInterval(id);
+  }, [checkedAt]);
+  if (checkedAt === null) return "";
+  if (Date.now() - checkedAt < 60_000) return "just now";
+  return `at ${new Date(checkedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
+/* ---------- Checks with evidence ---------- */
+
+function EvidenceList({ evidence }: { evidence: Evidence[] }): JSX.Element {
+  return (
+    <dl className="mt-2 flex flex-col gap-2 rounded-control border border-line bg-canvas p-3 text-sm">
       {evidence.map((e) => (
-        <div key={`${e.label}-${e.value}`} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <dt className="text-secondary">{e.label}:</dt>
-          <dd className="min-w-0 max-w-full">
-            {e.kind === "hash" ? <HashText value={e.value} /> : e.kind === "address" ? <AddressChip address={e.value} /> : e.value}
+        <div key={`${e.label}-${e.value}`} className="flex min-w-0 flex-col gap-0.5">
+          <dt className="text-xs text-secondary">{e.label}</dt>
+          <dd className="min-w-0">
+            {e.kind === "hash" ? (
+              <HashText value={e.value} />
+            ) : e.kind === "address" ? (
+              <AddressChip address={e.value} />
+            ) : (
+              e.value
+            )}
           </dd>
         </div>
       ))}
@@ -122,77 +181,34 @@ function EvidenceList({ evidence }: { evidence: Evidence[] }): JSX.Element | nul
 
 function Checks({ report, running }: { report: VerifyReport | undefined; running: boolean }): JSX.Element {
   return (
-    <ul className="min-w-0 divide-y divide-line rounded-panel border border-line bg-surface px-4 py-2 sm:px-5">
-      {ORDER.map((key) => {
-        const check = running ? undefined : report?.checks.find((c) => c.key === key);
-        return check ? (
-          <CheckRow key={key} status={check.status} label={check.title} explanation={check.explanation}>
-            <EvidenceList evidence={check.evidence} />
-          </CheckRow>
-        ) : (
-          <CheckRow key={key} status="pending" label={TITLES[key]} explanation="Checking…" />
-        );
-      })}
-    </ul>
+    <section aria-labelledby="checked-heading" className="flex flex-col gap-3">
+      <h2 id="checked-heading" className="text-lg font-semibold">
+        What we checked
+      </h2>
+      <ul className="min-w-0 divide-y divide-line rounded-panel border border-line bg-surface px-4 py-1 sm:px-5">
+        {ORDER.map((key) => {
+          const check = running ? undefined : report?.checks.find((c) => c.key === key);
+          if (!check) return <CheckRow key={key} status="pending" label={TITLES[key]} explanation="Checking…" />;
+          return (
+            <CheckRow key={key} status={check.status} label={check.title} explanation={check.explanation}>
+              {check.evidence.length > 0 && (
+                <details className="group mt-1">
+                  <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1 text-sm font-medium text-violet [&::-webkit-details-marker]:hidden">
+                    <span className="group-open:hidden">Show evidence</span>
+                    <span className="hidden group-open:inline">Hide evidence</span>
+                  </summary>
+                  <EvidenceList evidence={check.evidence} />
+                </details>
+              )}
+            </CheckRow>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
-function Details({ record }: { record: CertificateRecord }): JSX.Element {
-  const payload = isCertificatePayload(record.payload) ? record.payload : null;
-  return (
-    <>
-      {payload && (
-        <CertificateDocument
-          seed={record.certId}
-          holder={payload.holder}
-          issuer={payload.issuer}
-          title={payload.title}
-          category={CATEGORY_LABELS[payload.category]}
-          dates={formatDateRange(payload.start_date, payload.end_date)}
-          issuedAt={`${formatDate(payload.issued_at)}, ${payload.issued_at.slice(11, 19)} UTC`}
-          certificateId={record.certId}
-        />
-      )}
-      <Panel>
-        <dl className="flex flex-col gap-3">
-          {payload && (
-            <>
-              <Field label="Holder">
-                <AddressChip address={payload.holder} />
-              </Field>
-              <Field label="Issuer">
-                <AddressChip address={payload.issuer} />
-              </Field>
-              <Field label="Issued">{formatDate(payload.issued_at)}</Field>
-            </>
-          )}
-          <Field label="Certificate ID">
-            <HashText value={record.certId} className="text-sm" />
-          </Field>
-          <Field label="Issue transaction">
-            <HashText value={record.issueTx} className="text-sm" />
-            <p className="mt-1 text-sm text-secondary">
-              Search it on{" "}
-              <a href={EXPLORER_URL} target="_blank" rel="noreferrer">
-                explore.qore.network
-              </a>{" "}
-              (testnet).
-            </p>
-          </Field>
-        </dl>
-      </Panel>
-    </>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }): JSX.Element {
-  return (
-    <div className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:gap-4">
-      <dt className="text-sm text-secondary">{label}</dt>
-      <dd className="min-w-0">{children}</dd>
-    </div>
-  );
-}
+/* ---------- Page ---------- */
 
 /** /verify/:certId — independent verification. No wallet needed. */
 export function VerifyResult(): JSX.Element {
@@ -200,81 +216,131 @@ export function VerifyResult(): JSX.Element {
   const location = useLocation();
   const fileState = (location.state as VerifyLocationState | null) ?? null;
   const fileRecord = fileState?.fileRecord ?? null;
-  useDocumentTitle("Certificate check");
+  useDocumentTitle("Credential check");
 
   const recordState = useAsync(() => loadRecord(certId, fileRecord), [certId, fileRecord]);
   const record = recordState.data;
-  const reportState = useAsync(
-    record ? () => verifyCertificate(record, { fetchJson: lcdFetchJson }) : null,
-    [record],
-  );
+  const reportState = useAsync(record ? () => verifyCertificate(record, { fetchJson: lcdFetchJson }) : null, [record]);
+  const [checkedAt, setCheckedAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (reportState.data && !reportState.loading) setCheckedAt(Date.now());
+  }, [reportState.data, reportState.loading]);
+  const checkedLabel = useCheckedLabel(checkedAt);
+
+  const shell = (children: ReactNode): JSX.Element => <div className="mx-auto flex max-w-6xl flex-col gap-8">{children}</div>;
 
   if (recordState.loading && record === undefined) {
-    return (
-      <PageColumn>
-        <Loading label="Looking up the certificate" />
-      </PageColumn>
+    return shell(
+      <StatusBand tone="neutral" icon={<Spinner size={24} />} title="Looking up the credential" sentence="One moment." />,
     );
   }
   if (recordState.error) {
-    return (
-      <PageColumn>
-        <h1 className="text-2xl font-semibold sm:text-3xl">Certificate check</h1>
-        <LoadError message={recordState.error} onRetry={recordState.reload} />
-      </PageColumn>
+    return shell(
+      <StatusBand
+        tone="unverifiable"
+        icon={<AlertIcon size={28} />}
+        title="We couldn't finish checking"
+        sentence="This doesn't mean the credential is fake. Check your connection and try again."
+        action={
+          <Button variant="secondary" onClick={recordState.reload}>
+            Check again
+          </Button>
+        }
+      />,
     );
   }
   if (!record) {
-    return (
-      <PageColumn>
-        <EmptyState
-          headingLevel={1}
-          title="Certificate not found"
-          description={
-            <>
-              No certificate with the ID <span className="break-all font-medium text-ink">“{certId}”</span> was found.
-              Check that the link or ID was copied in full, or check the certificate file instead.
-            </>
-          }
-          action={
-            <ButtonLink to="/verify" variant="secondary">
-              Check another certificate
-            </ButtonLink>
-          }
-        />
-      </PageColumn>
+    return shell(
+      <StatusBand
+        tone="unverifiable"
+        icon={<AlertIcon size={28} />}
+        title="No credential with this ID"
+        sentence={
+          <>
+            Check that the link or ID was copied in full, or <Link to="/verify">check another credential</Link>.
+          </>
+        }
+      />,
     );
   }
 
   const running = reportState.loading;
   const report = reportState.data ?? undefined;
-  return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+  const payload = isCertificatePayload(record.payload) ? record.payload : null;
+  const revoked = report?.outcome.kind === "revoked";
+  const revokedOn = report?.outcome.kind === "revoked" ? dateOrNull(report.outcome.revokedAt) : null;
+  const retry = (): void => reportState.reload();
+
+  return shell(
+    <>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold sm:text-3xl">Certificate check</h1>
-        <p className="text-secondary">
-          {record.source === "file"
-            ? `Checking the file “${fileState?.fileName ?? "certificate file"}”. Its contents are compared with what the issuer recorded on QoreChain; Credora's copy isn't used.`
-            : "Each check below is done in your browser, directly against QoreChain."}
+        {running || !report ? (
+          <StatusBand
+            tone="neutral"
+            icon={<Spinner size={24} />}
+            title="Checking on QoreChain"
+            sentence="Each check runs in your browser, directly against QoreChain."
+          />
+        ) : (
+          bandFor(report, record, retry)
+        )}
+        {reportState.error && (
+          <StatusBand
+            tone="unverifiable"
+            icon={<AlertIcon size={28} />}
+            title="We couldn't finish checking"
+            sentence="This doesn't mean the credential is fake. Check your connection and try again."
+            action={
+              <Button variant="secondary" onClick={retry}>
+                Check again
+              </Button>
+            }
+          />
+        )}
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-secondary">
+          {checkedLabel && <span>Checked against QoreChain testnet {checkedLabel}</span>}
+          <span>
+            Source: {record.source === "file" ? `file ${fileState?.fileName ?? "you uploaded"}` : "Credora's record"}
+          </span>
         </p>
       </div>
 
-      <Banner outcome={report?.outcome ?? null} running={running} />
-      {reportState.error && <LoadError message={reportState.error} onRetry={reportState.reload} />}
-      <Checks report={report} running={running} />
-      {!running && (
-        <div>
-          <Button variant="secondary" onClick={reportState.reload}>
-            Check again
-          </Button>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          {payload ? (
+            <CertificateDocument
+              seed={record.certId}
+              holder={payload.holder}
+              issuer={payload.issuer}
+              title={payload.title}
+              category={CATEGORY_LABELS[payload.category]}
+              dates={formatDateRange(payload.start_date, payload.end_date)}
+              issuedAt={formatDate(payload.issued_at)}
+              certificateId={record.certId}
+              revoked={revoked}
+              revokedOn={revokedOn}
+            />
+          ) : (
+            <p className="rounded-panel border border-line bg-surface p-6 text-secondary">
+              This certificate's contents aren't in Credora's format, so they can't be shown.
+            </p>
+          )}
         </div>
-      )}
+        <Checks report={report} running={running} />
+      </div>
 
-      <Details record={record} />
-
-      <p className="text-sm text-secondary">
-        Credora proves which account issued this. It doesn't prove the issuer's real-world identity.
-      </p>
-    </div>
+      <section aria-labelledby="about-heading" className="flex flex-col gap-2 border-t border-line pt-6">
+        <h2 id="about-heading" className="text-lg font-semibold">
+          About this result
+        </h2>
+        <p className="text-secondary">
+          Credora proves which QoreChain account issued this credential and that it hasn't been changed. It doesn't verify
+          the issuer's real-world identity.
+        </p>
+        <p>
+          <Link to={`/certificates/${record.certId}`}>View certificate page</Link>
+        </p>
+      </section>
+    </>,
   );
 }

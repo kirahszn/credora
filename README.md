@@ -214,7 +214,6 @@ Wallet notes: QoreX signs with the account selected inside the extension; it mus
 - Scaffold: `create-qorechain-dapp` by QoreChain
 - QoreChain docs and the Build Before Q-Day workshop examples
 - Open-source libraries listed under Stack
-- AI assistance: see [AI_USAGE.md](./AI_USAGE.md)
 
 ## Licence
 

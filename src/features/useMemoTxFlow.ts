@@ -5,6 +5,7 @@ import { ApiError } from "../lib/api.js";
 import { describeError, errorMessage } from "../lib/errors.js";
 import { fetchHybridEvidence, sendHybridMemo } from "../lib/qorechain.js";
 import { qorexMessage } from "../lib/qorexErrors.js";
+import { beginSigningFlow } from "../lib/qorexQueue.js";
 
 /**
  * The write flow shared by "submit a claim" and "reject a claim":
@@ -108,6 +109,8 @@ export function useMemoTxFlow(): {
   const run = useCallback(async <T,>(storageKey: string, { from, to, memo, save }: RunOptions<T>): Promise<T | null> => {
     if (running.current) return null; // prevent double submission
     running.current = true;
+    // Submit, approve, reject and revoke all run here: no quiet account check until this ends.
+    const endSigningFlow = beginSigningFlow();
     let txHash = readStored(storageKey);
     try {
       if (!txHash) {
@@ -174,6 +177,7 @@ export function useMemoTxFlow(): {
       }
       return null;
     } finally {
+      endSigningFlow();
       running.current = false;
     }
   }, []);

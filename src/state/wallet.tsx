@@ -17,13 +17,8 @@ import {
   readQorexActiveAddress,
   type PqcStatus,
 } from "../lib/qorechain.js";
-import {
-  classifyQorexError,
-  detectAccountSwitch,
-  last4,
-  qorexMessage,
-  retryOnceIfDisconnected,
-} from "../lib/qorexErrors.js";
+import { classifyQorexError, detectAccountSwitch, last4, qorexMessage } from "../lib/qorexErrors.js";
+import { createAccountCheckScheduler } from "../lib/qorexQueue.js";
 
 export type WalletErrorKind = "missing" | "rejected" | "outdated" | "network" | "unknown";
 export type WalletError = { kind: WalletErrorKind; message: string };
@@ -61,7 +56,7 @@ function classifyConnectError(e: unknown): WalletError {
   const kind = classifyQorexError(e);
   if (kind === "missing") return { kind: "missing", message: qorexMessage(e) };
   if (/can't sign|update qorex/i.test(message)) return { kind: "outdated", message };
-  if (kind === "locked" || kind === "rejected" || kind === "disconnected") {
+  if (kind === "locked" || kind === "rejected" || kind === "disconnected" || kind === "busy") {
     return { kind: "rejected", message: qorexMessage(e) };
   }
   return { kind: "unknown", message: `Couldn't connect to QoreX. ${message}` };
@@ -84,7 +79,6 @@ export function WalletProvider({ children }: { children: ReactNode }): JSX.Eleme
   const [notice, setNotice] = useState<string | null>(null);
   // Bumped on every connect/disconnect/switch so late responses from an old session are ignored.
   const session = useRef(0);
-  const checking = useRef(false);
 
   const readAccount = useCallback(async (addr: string, current: number): Promise<void> => {
     try {
@@ -106,8 +100,8 @@ export function WalletProvider({ children }: { children: ReactNode }): JSX.Eleme
       if (current === session.current) setSlowConnect(true);
     }, SLOW_CONNECT_MS);
     try {
-      // connectQorex is only enable + getKey, so one retry after a dropped channel is safe.
-      const addr = await retryOnceIfDisconnected(() => connectQorex());
+      // connectQorex is only enable + getKey; it retries once itself (dropped channel / QoreX busy).
+      const addr = await connectQorex();
       if (current !== session.current) return;
       setAddress(addr);
       await readAccount(addr, current);
@@ -144,14 +138,14 @@ export function WalletProvider({ children }: { children: ReactNode }): JSX.Eleme
   }, []);
 
   // When the tab comes back, quietly ask QoreX for its active account (getKey only, never enable(),
-  // so no popup). If the user switched accounts in QoreX meanwhile, follow it.
+  // so no popup). If the user switched accounts in QoreX meanwhile, follow it. Debounced, and
+  // skipped while a signing flow is active or any QoreX call is in flight (src/lib/qorexQueue.ts).
   useEffect(() => {
     if (!address) return;
-    const check = async (): Promise<void> => {
-      if (checking.current || document.visibilityState !== "visible") return;
-      checking.current = true;
-      const before = session.current;
-      try {
+    const scheduler = createAccountCheckScheduler({
+      isVisible: () => document.visibilityState === "visible",
+      check: async () => {
+        const before = session.current;
         const active = await readQorexActiveAddress();
         const next = detectAccountSwitch(address, active);
         if (!next || before !== session.current) return;
@@ -162,16 +156,14 @@ export function WalletProvider({ children }: { children: ReactNode }): JSX.Eleme
         setError(null);
         setNotice(`Switched to ${last4(next)}`);
         await readAccount(next, current);
-      } finally {
-        checking.current = false;
-      }
-    };
-    const onVisible = (): void => void check();
-    window.addEventListener("focus", onVisible);
-    document.addEventListener("visibilitychange", onVisible);
+      },
+    });
+    window.addEventListener("focus", scheduler.trigger);
+    document.addEventListener("visibilitychange", scheduler.trigger);
     return () => {
-      window.removeEventListener("focus", onVisible);
-      document.removeEventListener("visibilitychange", onVisible);
+      scheduler.cancel();
+      window.removeEventListener("focus", scheduler.trigger);
+      document.removeEventListener("visibilitychange", scheduler.trigger);
     };
   }, [address, readAccount]);
 

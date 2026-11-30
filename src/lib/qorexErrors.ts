@@ -4,7 +4,7 @@
  */
 import { errorMessage } from "./errors.js";
 
-export type QorexErrorKind = "locked" | "disconnected" | "mismatch" | "rejected" | "missing" | "other";
+export type QorexErrorKind = "locked" | "disconnected" | "busy" | "mismatch" | "rejected" | "missing" | "other";
 
 /** …abcd: the last four characters of an address. */
 export function last4(address: string): string {
@@ -36,11 +36,14 @@ export class QorexSignError extends Error {
 }
 
 const DISCONNECTED = /message channel closed|extension context invalidated|receiving end does not exist/i;
+/** QoreX refuses a new request while this site already has one open, e.g. "…already waiting for your answer". */
+const BUSY = /already (waiting|pending|open|in progress)|request (is )?already|pending request/i;
 
 export function classifyQorexError(error: unknown): QorexErrorKind {
   if (error instanceof AccountMismatchError) return "mismatch";
   const message = errorMessage(error instanceof QorexSignError ? error.original : error);
   if (DISCONNECTED.test(message)) return "disconnected";
+  if (BUSY.test(message)) return "busy";
   if (/locked/i.test(message)) return "locked";
   if (/not detected|not installed|QOREX_NOT_INSTALLED/i.test(message)) return "missing";
   if (/reject|denied|declin|cancel/i.test(message)) return "rejected";
@@ -53,6 +56,7 @@ export const QOREX_MESSAGES = {
     "QoreX stopped responding. Open chrome://extensions, reload QoreX, then try again. Nothing was sent.",
   disconnectedWhileSigning:
     "QoreX stopped responding while signing. Open chrome://extensions and reload QoreX. If you had already approved, the transaction may have been sent: check your QoreX activity before trying again.",
+  busy: "QoreX already has a request open. Open QoreX to answer or cancel it, then try again. Nothing was sent.",
   rejected: "You declined in QoreX. Nothing was sent.",
   missing: "QoreX wasn't found. Install the QoreX extension and refresh this page.",
 } as const;
@@ -65,6 +69,8 @@ export function qorexMessage(error: unknown): string {
       return (error as AccountMismatchError).message;
     case "disconnected":
       return error instanceof QorexSignError ? QOREX_MESSAGES.disconnectedWhileSigning : QOREX_MESSAGES.disconnected;
+    case "busy":
+      return QOREX_MESSAGES.busy;
     case "locked":
       return QOREX_MESSAGES.locked;
     case "rejected":

@@ -26,6 +26,10 @@ type CertificateDocumentProps = CertificateFields & {
   /** When set, a "Revoked {date}" stamp is shown (date already formatted). */
   revokedOn?: string | null;
   revoked?: boolean;
+  /** Text for fields that don't exist yet (default "Not issued"), e.g. "Assigned when issued". */
+  pendingText?: string;
+  /** A visible label for previews, e.g. "Preview, not issued yet". */
+  previewLabel?: string;
   className?: string;
 };
 
@@ -66,11 +70,13 @@ export function CertificateDocument({
   specimen = false,
   revokedOn,
   revoked = false,
+  pendingText,
+  previewLabel,
   className = "",
 }: CertificateDocumentProps): JSX.Element {
   const ref = useRef<HTMLElement>(null);
   const { width, height } = useElementSize(ref);
-  const notIssued = specimen ? "Specimen, not issued" : "Not issued";
+  const notIssued = pendingText ?? (specimen ? "Specimen, not issued" : "Not issued");
 
   return (
     <article
@@ -78,7 +84,9 @@ export function CertificateDocument({
       aria-label={
         specimen
           ? "Specimen certificate, not a real credential"
-          : `Certificate: ${title}${revoked ? " (revoked)" : ""}`
+          : previewLabel
+            ? `${previewLabel}: ${title}`
+            : `Certificate: ${title}${revoked ? " (revoked)" : ""}`
       }
       className={`@container relative overflow-hidden border border-line-strong bg-doc-paper text-doc-ink shadow-certificate ${className}`}
     >
@@ -101,7 +109,14 @@ export function CertificateDocument({
             <SealMark size={20} />
             Credora
           </span>
-          <span className="text-right text-sm text-doc-muted">{category}</span>
+          <span className="flex flex-col items-end gap-1 text-right">
+            {previewLabel && (
+              <span className="rounded-full border border-pending/30 bg-pending-tint px-2.5 py-0.5 text-xs font-medium text-pending">
+                {previewLabel}
+              </span>
+            )}
+            <span className="text-sm text-doc-muted">{category}</span>
+          </span>
         </div>
 
         <div className={`flex flex-col gap-1 ${revoked ? "pr-32 @xl:pr-52" : ""}`}>

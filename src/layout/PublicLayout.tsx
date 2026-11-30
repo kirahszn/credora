@@ -10,14 +10,21 @@ import { Footer } from "./Footer.js";
 import { WalletMenu } from "./WalletControls.js";
 import { WalletNotice } from "./WalletNotice.js";
 
-/** The homepage sections the pill links to, in page order (ids live in src/pages/landing). */
+/**
+ * The homepage sections the pill links to, in page order (ids live in src/pages/landing).
+ * Inline in the pill: "core" links from 768px, all five from 900px (laptops at 125–150% scaling).
+ * Whatever isn't inline lives in the Menu sheet.
+ */
 const SECTIONS = [
-  { id: "problem", label: "The problem" },
-  { id: "how-it-works", label: "How it works" },
-  { id: "who-its-for", label: "Who it's for" },
-  { id: "under-the-hood", label: "Under the hood" },
-  { id: "faq", label: "FAQ" },
+  { id: "problem", label: "The problem", core: false },
+  { id: "how-it-works", label: "How it works", core: true },
+  { id: "who-its-for", label: "Who it's for", core: true },
+  { id: "under-the-hood", label: "Under the hood", core: false },
+  { id: "faq", label: "FAQ", core: true },
 ] as const;
+/** Display classes per place: inline in the pill, or in the Menu sheet (shown below 900px). */
+const INLINE_DISPLAY = { core: "inline-flex", wide: "hidden min-[900px]:inline-flex" };
+const SHEET_DISPLAY = { core: "flex md:hidden", wide: "flex" };
 const SECTION_IDS = SECTIONS.map((s) => s.id);
 
 /** The sticky bar takes 12px + 56px; a section counts as "in view" once it passes just below it. */
@@ -25,7 +32,7 @@ const BAR_OFFSET = 120;
 
 // No display utility here: `hidden sm:inline-flex` would lose to a base `inline-flex`.
 const LINK_SHAPE =
-  "min-h-9 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium no-underline transition-colors";
+  "min-h-9 items-center whitespace-nowrap rounded-full px-2.5 text-sm font-medium no-underline transition-colors";
 const LINK_BASE = `inline-flex ${LINK_SHAPE}`;
 const LINK_IDLE = "text-secondary hover:bg-subtle hover:text-ink";
 const LINK_ACTIVE = "bg-violet-tint text-ink hover:text-ink";
@@ -45,12 +52,15 @@ function SectionLink({
   id,
   label,
   active,
+  display,
   onNavigate,
   block = false,
 }: {
   id: string;
   label: string;
   active: boolean;
+  /** Display utilities (kept out of LINK_SHAPE so `hidden` and `inline-flex` never clash). */
+  display: string;
   onNavigate?: () => void;
   block?: boolean;
 }): JSX.Element {
@@ -59,14 +69,17 @@ function SectionLink({
       href={`#${id}`}
       onClick={(e) => scrollToSection(e, id, onNavigate)}
       aria-current={active ? "location" : undefined}
-      className={`${LINK_BASE} ${active ? LINK_ACTIVE : LINK_IDLE} ${block ? "min-h-11 w-full px-4" : ""}`}
+      className={`${display} ${LINK_SHAPE} ${active ? LINK_ACTIVE : LINK_IDLE} ${block ? "min-h-11 w-full px-4" : ""}`}
     >
       {label}
     </a>
   );
 }
 
-/** Phone and tablet (< 1024px): the section links, plus Verify, in a sheet under the pill. */
+/**
+ * Below 900px: the section links that aren't inline, plus Verify, in a sheet under the pill
+ * (all five below 768px; "The problem" and "Under the hood" from 768 to 899px).
+ */
 function SectionMenu({ active }: { active: string | null }): JSX.Element {
   const [open, setOpen] = useState(false);
   const sheetId = useId();
@@ -89,7 +102,7 @@ function SectionMenu({ active }: { active: string | null }): JSX.Element {
   }, [open]);
 
   return (
-    <div ref={root} className="lg:hidden">
+    <div ref={root} className="min-[900px]:hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -107,7 +120,15 @@ function SectionMenu({ active }: { active: string | null }): JSX.Element {
           className="absolute inset-x-0 top-full mt-2 flex flex-col gap-1 rounded-panel border border-line bg-surface p-2 shadow-popover"
         >
           {SECTIONS.map((s) => (
-            <SectionLink key={s.id} {...s} active={active === s.id} onNavigate={() => setOpen(false)} block />
+            <SectionLink
+              key={s.id}
+              id={s.id}
+              label={s.label}
+              display={s.core ? SHEET_DISPLAY.core : SHEET_DISPLAY.wide}
+              active={active === s.id}
+              onNavigate={() => setOpen(false)}
+              block
+            />
           ))}
           <div className="my-1 border-t border-line" />
           <Link to="/verify" className={`${LINK_BASE} ${LINK_IDLE} min-h-11 w-full px-4`} onClick={() => setOpen(false)}>
@@ -130,9 +151,15 @@ function PillNav({ home }: { home: boolean }): JSX.Element {
         <Brand />
 
         {home ? (
-          <nav aria-label="Sections" className="mx-auto hidden items-center gap-1 lg:flex">
+          <nav aria-label="Sections" className="mx-auto hidden items-center gap-0.5 md:flex">
             {SECTIONS.map((s) => (
-              <SectionLink key={s.id} {...s} active={active === s.id} />
+              <SectionLink
+                key={s.id}
+                id={s.id}
+                label={s.label}
+                display={s.core ? INLINE_DISPLAY.core : INLINE_DISPLAY.wide}
+                active={active === s.id}
+              />
             ))}
           </nav>
         ) : (
@@ -146,11 +173,11 @@ function PillNav({ home }: { home: boolean }): JSX.Element {
           </nav>
         )}
 
-        <div className={`ml-auto flex items-center gap-1 ${home ? "lg:ml-0" : ""}`}>
+        <div className={`ml-auto flex shrink-0 items-center gap-1 ${home ? "md:ml-0" : ""}`}>
           {home && (
             // The wrapper carries `hidden`: the button's own base classes include `inline-flex`.
             <span className="hidden sm:inline-flex">
-              <ButtonLink to="/verify" variant="ghost" className="min-h-10 rounded-full px-4">
+              <ButtonLink to="/verify" variant="ghost" className="min-h-10 rounded-full px-3">
                 Verify
               </ButtonLink>
             </span>

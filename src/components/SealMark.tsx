@@ -19,7 +19,7 @@ type SealMarkProps = {
 export function SealMark({ size = 24, className = "" }: SealMarkProps): JSX.Element {
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center bg-ink ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center bg-seal-bg ${className}`}
       style={{ width: size, height: size, borderRadius: Math.round(size * 0.22) }}
       aria-hidden="true"
     >

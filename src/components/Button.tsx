@@ -8,13 +8,13 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 const BASE =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2 text-sm font-medium no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
-/** One violet primary per view; secondary is white with a line-strong border; ghost is text only. */
+/** One violet primary per view; secondary is transparent with a line-strong border; ghost is text only. */
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-violet text-surface hover:bg-violet-hover hover:text-surface",
-  secondary: "border border-line-strong bg-surface text-ink hover:bg-subtle hover:text-ink",
+  primary: "bg-violet-fill text-on-violet hover:bg-violet-fill-hover hover:text-on-violet",
+  secondary: "border border-line-strong bg-transparent text-ink hover:bg-subtle hover:text-ink",
   ghost: "text-violet hover:bg-subtle hover:text-violet-hover",
   /** Danger outline, for irreversible actions such as revoking. */
-  danger: "border border-revoked/40 bg-surface text-revoked hover:bg-revoked-tint hover:text-revoked",
+  danger: "border border-revoked/40 bg-transparent text-revoked hover:bg-revoked-tint hover:text-revoked",
 };
 
 export function buttonClasses(variant: ButtonVariant = "primary", extra = ""): string {

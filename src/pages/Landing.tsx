@@ -55,7 +55,7 @@ function DemoDocument({ demo }: { demo: Demo }): JSX.Element {
     return (
       <div
         role="status"
-        className="flex aspect-[4/5] flex-col items-center justify-center gap-3 border border-line-strong bg-doc-paper text-sm text-doc-muted shadow-certificate sm:aspect-[1.414/1]"
+        className="paper flex aspect-[4/5] flex-col items-center justify-center gap-3 border border-line-strong bg-doc-paper text-sm text-doc-muted shadow-certificate sm:aspect-[1.414/1]"
       >
         <Spinner size={22} />
         Loading the demo certificate
@@ -149,15 +149,15 @@ function Hero(): JSX.Element {
   const demo = useDemoCertificate();
   return (
     <>
-      <section aria-labelledby="hero-heading" className="relative isolate">
+      <section aria-labelledby="hero-heading" className="relative isolate overflow-x-clip">
         {/* The black band stops short of the bottom, so the certificate overlaps its edge. */}
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-16 -z-10 bg-ink lg:bottom-24" />
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-16 -z-10 bg-band lg:bottom-24" />
         <Container className={`${HERO_GRID} pt-12 sm:pt-16 lg:pt-20`}>
           <div className="flex min-w-0 flex-col gap-6 lg:self-center lg:pb-36">
-            <h1 id="hero-heading" className="text-4xl leading-[1.1] font-semibold tracking-tight text-surface sm:text-5xl">
+            <h1 id="hero-heading" className="text-4xl leading-[1.1] font-semibold tracking-tight text-ink sm:text-5xl">
               Prove what you've done.
             </h1>
-            <p className="max-w-[60ch] text-lg text-surface/80">
+            <p className="max-w-[60ch] text-lg text-secondary">
               Credora turns a confirmed achievement into a certificate signed with a post-quantum key and recorded on
               QoreChain. Anyone can check it in seconds, without an account.
             </p>
@@ -165,13 +165,18 @@ function Hero(): JSX.Element {
             <p>
               <Link
                 to="/credentials/new"
-                className="inline-flex min-h-11 items-center font-medium text-violet-on-black hover:text-surface"
+                className="inline-flex min-h-11 items-center font-medium text-violet-on-black hover:text-ink"
               >
                 Submit an experience
               </Link>
             </p>
           </div>
           <div className="relative min-w-0 lg:self-end">
+            {/* The only glow on the site: a very faint violet halo behind the certificate (6%). */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-16 -z-10 bg-[radial-gradient(closest-side,rgb(139_92_246/0.06),transparent)]"
+            />
             <DemoDocument demo={demo} />
           </div>
         </Container>

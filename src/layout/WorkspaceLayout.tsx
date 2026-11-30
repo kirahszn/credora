@@ -23,7 +23,7 @@ const GROUPS: { heading: string; items: Item[] }[] = [
 
 function Badge({ count }: { count: number }): JSX.Element {
   return (
-    <span className="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-violet px-1.5 text-xs font-semibold text-surface">
+    <span className="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-violet-fill px-1.5 text-xs font-semibold text-on-violet">
       {count}
       <span className="sr-only"> pending</span>
     </span>
@@ -124,7 +124,7 @@ export function WorkspaceLayout(): JSX.Element {
               {open ? <CrossIcon /> : <MenuIcon />}
               Menu
               {!open && pending !== null && pending > 0 && (
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-violet px-1.5 text-xs font-semibold text-surface">
+                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-violet-fill px-1.5 text-xs font-semibold text-on-violet">
                   {pending}
                   <span className="sr-only"> pending</span>
                 </span>

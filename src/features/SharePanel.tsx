@@ -76,7 +76,7 @@ export function SharePanel({ certId, title, compact = false, extraActions }: Sha
 
   const qrTile = (
     // The QR stays dark-on-light, on a light tile, so phone cameras read it reliably.
-    <div className={`w-full rounded-panel border border-line bg-doc-paper p-2 ${compact ? "max-w-52" : "max-w-60 sm:w-60"}`}>
+    <div className={`paper w-full rounded-panel border border-line bg-doc-paper p-2 ${compact ? "max-w-52" : "max-w-60 sm:w-60"}`}>
       {qr ? (
         <img src={qr} alt={`QR code for ${link}`} width={240} height={240} className="aspect-square w-full" />
       ) : (
@@ -134,7 +134,7 @@ export function SharePanel({ certId, title, compact = false, extraActions }: Sha
         <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start">
           <div className="flex shrink-0 justify-center sm:justify-start">
             {/* The QR stays dark-on-light, on a light tile, so phone cameras read it reliably. */}
-            <div className="w-full max-w-60 rounded-panel border border-line bg-doc-paper p-2 sm:w-60">
+            <div className="paper w-full max-w-60 rounded-panel border border-line bg-doc-paper p-2 sm:w-60">
               {qr ? (
                 <img src={qr} alt={`QR code for ${link}`} width={240} height={240} className="aspect-square w-full" />
               ) : (

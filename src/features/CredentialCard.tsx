@@ -21,7 +21,7 @@ export function CredentialCard({ certificate }: { certificate: Certificate }): J
     <article
       ref={ref}
       aria-label={`${title}${certificate.revoked ? " (revoked)" : ""}`}
-      className="relative flex flex-col overflow-hidden border border-line-strong bg-doc-paper"
+      className="paper relative flex flex-col overflow-hidden border border-line-strong bg-doc-paper"
     >
       {width > 0 && height > 0 && (
         <Guilloche

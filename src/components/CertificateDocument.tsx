@@ -88,7 +88,7 @@ export function CertificateDocument({
             ? `${previewLabel}: ${title}`
             : `Certificate: ${title}${revoked ? " (revoked)" : ""}`
       }
-      className={`@container relative overflow-hidden border border-line-strong bg-doc-paper text-doc-ink shadow-certificate ${className}`}
+      className={`paper @container relative overflow-hidden border border-line-strong bg-doc-paper text-doc-ink shadow-certificate ${className}`}
     >
       {/* Inner guilloché frame band. */}
       {width > 0 && height > 0 && (

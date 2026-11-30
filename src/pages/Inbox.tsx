@@ -45,7 +45,7 @@ function IssuerClaims({ address }: { address: string }): JSX.Element {
       <StatSummary counts={counts} />
       <FilterChips value={filter} counts={counts} onChange={setFilter} label="Filter claims by status" />
       {shown.length === 0 ? (
-        <p className="text-ink-muted">No claims match this filter.</p>
+        <p className="text-secondary">No claims match this filter.</p>
       ) : (
         <ClaimList
           claims={shown}

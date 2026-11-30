@@ -70,7 +70,7 @@ export function App(): JSX.Element {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold sm:text-3xl">QoreChain network starter</h1>
-        <p className="text-ink-muted">
+        <p className="text-secondary">
           Network <code className="font-mono">{client.network.name}</code> (
           <code className="font-mono">{client.network.chainId ?? "n/a"}</code>), REST{" "}
           <code className="font-mono">{REST_URL}</code>
@@ -92,7 +92,7 @@ export function App(): JSX.Element {
         </div>
         {balances && (
           <ul className="mt-3 flex flex-col gap-1">
-            {balances.length === 0 && <li className="text-ink-muted">No balances</li>}
+            {balances.length === 0 && <li className="text-secondary">No balances</li>}
             {balances.map((b) => (
               <li key={b.denom} className="break-all font-mono text-sm">
                 {b.amount} {b.denom}
@@ -107,14 +107,14 @@ export function App(): JSX.Element {
           Read qor_getTokenomicsOverview
         </Button>
         {tokenomics && (
-          <pre className="mt-3 max-h-96 overflow-auto rounded-control border border-line bg-paper p-4 font-mono text-sm">
+          <pre className="mt-3 max-h-96 overflow-auto rounded-control border border-line bg-canvas p-4 font-mono text-sm">
             {tokenomics}
           </pre>
         )}
       </Panel>
 
       {error && (
-        <p role="alert" className="rounded-panel border border-seal-red/50 bg-surface px-4 py-3 text-seal-red">
+        <p role="alert" className="rounded-panel border border-revoked/50 bg-surface px-4 py-3 text-revoked">
           {error}
         </p>
       )}

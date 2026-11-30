@@ -61,7 +61,7 @@ function ExampleChecks(): JSX.Element {
   const ticked = useTickedCount(EXAMPLE_CHECKS.length);
   return (
     <section aria-labelledby="example-checks" className="rounded-panel border border-line bg-surface px-5 py-4">
-      <h2 id="example-checks" className="text-sm font-medium text-ink-muted">
+      <h2 id="example-checks" className="text-sm font-medium text-secondary">
         Example: what someone checking a certificate sees
       </h2>
       <ul className="mt-1 divide-y divide-line">
@@ -97,7 +97,7 @@ export function Landing(): JSX.Element {
       <section aria-label="Introduction" className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
         <div className="flex min-w-0 flex-col gap-6 lg:pt-10">
           <h1 className="text-3xl font-semibold sm:text-4xl">Prove what you've done.</h1>
-          <p className="text-lg text-ink-muted">
+          <p className="text-lg text-secondary">
             Credora turns a confirmed achievement into a certificate signed with a post-quantum key and recorded on
             QoreChain. Anyone can check it in seconds, without an account.
           </p>
@@ -135,7 +135,7 @@ export function Landing(): JSX.Element {
             <h2 id="pq-heading" className="text-2xl font-semibold sm:text-3xl">
               Why post-quantum
             </h2>
-            <p className="text-lg text-ink-muted">
+            <p className="text-lg text-secondary">
               A degree or a job reference needs to stay trustworthy for decades. Today's signatures could be forged once
               quantum computers mature — so a certificate signed now could be faked later. Credora certificates are
               signed with ML-DSA-87, a post-quantum standard (NIST FIPS 204), and QoreChain checks that signature
@@ -146,9 +146,9 @@ export function Landing(): JSX.Element {
             {["ML-DSA-87 signature", "NIST FIPS 204", "Checked by QoreChain"].map((fact) => (
               <li
                 key={fact}
-                className="inline-flex items-center gap-2 rounded-control border border-line bg-surface-raised px-3 py-2 text-sm"
+                className="inline-flex items-center gap-2 rounded-control border border-line bg-subtle px-3 py-2 text-sm"
               >
-                <CheckIcon size={14} className="shrink-0 text-seal-green" />
+                <CheckIcon size={14} className="shrink-0 text-verified" />
                 {fact}
               </li>
             ))}
@@ -165,7 +165,7 @@ export function Landing(): JSX.Element {
             <li key={step.title} className="flex gap-4 rounded-panel border border-line bg-surface p-5 lg:flex-col lg:gap-3">
               <span
                 aria-hidden="true"
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-intaglio font-semibold text-intaglio"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-violet font-semibold text-violet"
               >
                 {i + 1}
               </span>
@@ -174,7 +174,7 @@ export function Landing(): JSX.Element {
                   <span className="sr-only">Step {i + 1}: </span>
                   {step.title}
                 </h3>
-                <p className="text-ink-muted">{step.body}</p>
+                <p className="text-secondary">{step.body}</p>
               </div>
             </li>
           ))}

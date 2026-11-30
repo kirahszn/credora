@@ -9,8 +9,8 @@ const BLOCK_REFRESH_MS = 6000;
 function Stat({ label, value, live = false }: { label: string; value: ReactNodeLike; live?: boolean }): JSX.Element {
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-panel border border-line bg-surface px-4 py-3">
-      <dt className="flex items-center gap-2 text-sm text-ink-muted">
-        {live && <span aria-hidden="true" className="size-2 rounded-full bg-seal-green" />}
+      <dt className="flex items-center gap-2 text-sm text-secondary">
+        {live && <span aria-hidden="true" className="size-2 rounded-full bg-verified" />}
         {label}
         {live && <span className="sr-only">(live)</span>}
       </dt>
@@ -62,7 +62,7 @@ export function LiveStats(): JSX.Element {
         Live on QoreChain testnet
       </h2>
       {stats === "error" && block === "error" ? (
-        <p className="mt-3 text-ink-muted">The live numbers can't be loaded right now.</p>
+        <p className="mt-3 text-secondary">The live numbers can't be loaded right now.</p>
       ) : (
         <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {stats !== "error" && (
@@ -75,7 +75,7 @@ export function LiveStats(): JSX.Element {
           {block !== "error" && <Stat label="Latest block" value={block === null ? loading : format(block)} live />}
         </dl>
       )}
-      <p className="mt-3 text-sm text-ink-muted">
+      <p className="mt-3 text-sm text-secondary">
         Every number here comes from Credora's records and QoreChain itself.
       </p>
     </section>

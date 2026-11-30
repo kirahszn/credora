@@ -12,7 +12,7 @@ import { EXPLORER_URL } from "../lib/qorechain.js";
 function Row({ label, children }: { label: string; children: ReactNode }): JSX.Element {
   return (
     <div className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
-      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dt className="text-sm text-secondary">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   );
@@ -22,7 +22,7 @@ function TxRow({ label, hash }: { label: string; hash: string }): JSX.Element {
   return (
     <Row label={label}>
       <HashText value={hash} className="text-sm" />
-      <p className="mt-1 text-sm text-ink-muted">
+      <p className="mt-1 text-sm text-secondary">
         Check it yourself: search for this hash on{" "}
         <a href={EXPLORER_URL} target="_blank" rel="noreferrer">
           explore.qore.network
@@ -42,7 +42,7 @@ export function ClaimDetailsView({ claim }: { claim: Claim }): JSX.Element {
           <StatusPill status={claim.status} />
         </div>
         <h1 className="text-3xl font-semibold">{claim.title}</h1>
-        <p className="text-ink-muted">
+        <p className="text-secondary">
           {CATEGORY_LABELS[claim.category]}, {formatDateRange(claim.startDate, claim.endDate)}
         </p>
       </div>

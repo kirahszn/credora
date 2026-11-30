@@ -66,7 +66,7 @@ export function CheckCertificateForm({ defaultValue = "" }: { defaultValue?: str
         </Button>
       </div>
       {error && (
-        <p id={`${inputId}-error`} className="flex items-center gap-1.5 text-sm text-seal-red">
+        <p id={`${inputId}-error`} className="flex items-center gap-1.5 text-sm text-revoked">
           <AlertIcon />
           {error}
         </p>

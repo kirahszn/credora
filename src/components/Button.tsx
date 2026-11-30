@@ -6,13 +6,13 @@ import { Spinner } from "./Spinner.js";
 export type ButtonVariant = "primary" | "secondary" | "ghost";
 
 const BASE =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2 text-base font-medium no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2 text-sm font-medium no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
+/** One violet primary per view; secondary is white with a line-strong border; ghost is text only. */
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-intaglio text-paper hover:bg-intaglio-hover",
-  secondary:
-    "border border-line-strong bg-transparent text-ink hover:border-line-strong-hover hover:bg-surface-raised",
-  ghost: "text-intaglio hover:bg-surface-raised",
+  primary: "bg-violet text-surface hover:bg-violet-hover hover:text-surface",
+  secondary: "border border-line-strong bg-surface text-ink hover:bg-subtle hover:text-ink",
+  ghost: "text-violet hover:bg-subtle hover:text-violet-hover",
 };
 
 export function buttonClasses(variant: ButtonVariant = "primary", extra = ""): string {

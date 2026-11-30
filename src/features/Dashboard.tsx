@@ -8,7 +8,7 @@ export function PageHeader({ title, description, action }: { title: string; desc
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
         <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
-        <p className="text-ink-muted">{description}</p>
+        <p className="text-secondary">{description}</p>
       </div>
       {action && <div className="shrink-0 [&>*]:w-full sm:[&>*]:w-auto">{action}</div>}
     </div>
@@ -54,7 +54,7 @@ export function StatSummary({ counts }: { counts: Record<ClaimFilter, number> })
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {items.map((key) => (
         <div key={key} className="rounded-panel border border-line bg-surface px-4 py-3">
-          <dt className="text-sm text-ink-muted">{LABELS[key]}</dt>
+          <dt className="text-sm text-secondary">{LABELS[key]}</dt>
           <dd className="text-2xl font-semibold">{counts[key]}</dd>
         </div>
       ))}
@@ -86,12 +86,12 @@ export function FilterChips({
             onClick={() => onChange(f)}
             className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm ${
               active
-                ? "border-intaglio bg-intaglio font-medium text-paper"
-                : "border-line-strong bg-transparent text-ink hover:border-line-strong-hover hover:bg-surface-raised"
+                ? "border-violet bg-violet font-medium text-surface"
+                : "border-line-strong bg-transparent text-ink hover:border-line-strong hover:bg-subtle"
             }`}
           >
             {LABELS[f]}
-            <span className={active ? "text-paper" : "text-ink-muted"}>{counts[f]}</span>
+            <span className={active ? "text-surface" : "text-secondary"}>{counts[f]}</span>
           </button>
         );
       })}

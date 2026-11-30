@@ -22,7 +22,7 @@ import { PageColumn } from "../layout/AppShell.js";
 function Row({ label, children }: { label: string; children: ReactNode }): JSX.Element {
   return (
     <div className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
-      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dt className="text-sm text-secondary">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   );
@@ -104,7 +104,7 @@ export function CertificatePage(): JSX.Element {
           <StatusPill status={certificate.revoked ? "revoked" : "approved"} />
         </div>
         <h1 className="text-2xl font-semibold sm:text-3xl">{payload.title}</h1>
-        <p className="text-ink-muted">
+        <p className="text-secondary">
           {categoryLabel(payload)}, {formatDateRange(payload.start_date, payload.end_date)}
         </p>
       </div>
@@ -149,7 +149,7 @@ export function CertificatePage(): JSX.Element {
           </Row>
           <Row label="Issue transaction">
             <HashText value={certificate.issueTx} className="text-sm" />
-            <p className="mt-1 text-sm text-ink-muted">
+            <p className="mt-1 text-sm text-secondary">
               Check it yourself: search it on{" "}
               <a href={EXPLORER_URL} target="_blank" rel="noreferrer">
                 explore.qore.network
@@ -166,7 +166,7 @@ export function CertificatePage(): JSX.Element {
         </dl>
       </Panel>
 
-      <p className="text-sm text-ink-muted">
+      <p className="text-sm text-secondary">
         Credora proves which account issued this. It doesn't prove the issuer's real-world identity.
       </p>
     </div>

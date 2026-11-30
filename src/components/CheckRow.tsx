@@ -5,10 +5,14 @@ import { AlertIcon, CheckIcon, ClockIcon, CrossIcon } from "./Icons.js";
 export type CheckStatus = "pass" | "fail" | "pending" | "unknown";
 
 const STATUS = {
-  pass: { word: "Passed", className: "bg-seal-green text-paper", Icon: CheckIcon },
-  fail: { word: "Failed", className: "bg-seal-red text-paper", Icon: CrossIcon },
-  pending: { word: "Checking", className: "border border-ochre text-ochre", Icon: ClockIcon },
-  unknown: { word: "Couldn't check", className: "border border-ochre text-ochre", Icon: AlertIcon },
+  pass: { word: "Passed", className: "border border-verified/30 bg-verified-tint text-verified", Icon: CheckIcon },
+  fail: { word: "Failed", className: "border border-revoked/30 bg-revoked-tint text-revoked", Icon: CrossIcon },
+  pending: { word: "Checking", className: "border border-line-strong bg-subtle text-secondary", Icon: ClockIcon },
+  unknown: {
+    word: "Couldn't check",
+    className: "border border-unverifiable/30 bg-unverifiable-tint text-unverifiable",
+    Icon: AlertIcon,
+  },
 } as const;
 
 type CheckRowProps = {
@@ -32,8 +36,8 @@ export function CheckRow({ status, label, explanation, children }: CheckRowProps
           {label}
           <span className="sr-only">: {word}</span>
         </span>
-        <span className="block text-sm text-ink-muted">
-          {status === "unknown" && <span className="font-medium text-ochre">Couldn't check. </span>}
+        <span className="block text-sm text-secondary">
+          {status === "unknown" && <span className="font-medium text-unverifiable">Couldn't check. </span>}
           {explanation}
         </span>
         {children}

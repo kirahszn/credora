@@ -7,8 +7,8 @@ export function KeyNotice(): JSX.Element | null {
   if (!pqc || pqc.registered) return null;
 
   return (
-    <div className="flex items-start gap-3 rounded-panel border border-ochre/50 bg-surface px-4 py-3">
-      <AlertIcon className="mt-1 shrink-0 text-ochre" />
+    <div className="flex items-start gap-3 rounded-panel border border-pending/50 bg-surface px-4 py-3">
+      <AlertIcon className="mt-1 shrink-0 text-pending" />
       <p className="text-sm">
         <span className="font-medium">Your post-quantum key isn't registered yet.</span> QoreX registers it with your
         first transaction, or you can register it from the{" "}

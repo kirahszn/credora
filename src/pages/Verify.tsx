@@ -10,7 +10,7 @@ export function Verify(): JSX.Element {
     <PageColumn>
       <div className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold">Check a certificate</h1>
-        <p className="text-ink-muted">
+        <p className="text-secondary">
           Paste the link you were sent, or just the certificate ID. You don't need an account or a wallet.
         </p>
       </div>

@@ -6,31 +6,33 @@ import { Guilloche } from "./Guilloche.js";
  * an odd byte 15 drops the third rosette).
  */
 export const SEAL_SEED = "00008000000760200000000000000001";
-/** Primary colour, as a literal so the standalone favicon SVG can use it. */
-export const SEAL_COLOR = "#8FA6EA";
+/** Violet-on-black (the seal sits on a black square), as literals for the standalone favicon SVG. */
+export const SEAL_COLOR = "#A78BFA";
+export const SEAL_BACKGROUND = "#0C0A14";
 
 type SealMarkProps = {
   size?: number;
   className?: string;
-  /** Explicit colour (for the favicon); defaults to the primary token via a class. */
-  stroke?: string;
 };
 
-/** A tiny engraved rosette: the Credora seal. Decorative (aria-hidden). */
-export function SealMark({ size = 22, className = "", stroke }: SealMarkProps): JSX.Element {
+/** The Credora mark: a violet engraved seal on a black rounded square. Decorative (aria-hidden). */
+export function SealMark({ size = 24, className = "" }: SealMarkProps): JSX.Element {
   return (
-    <span className={`inline-flex shrink-0 ${className}`} style={{ width: size, height: size }} aria-hidden="true">
+    <span
+      className={`inline-flex shrink-0 items-center justify-center bg-ink ${className}`}
+      style={{ width: size, height: size, borderRadius: Math.round(size * 0.22) }}
+      aria-hidden="true"
+    >
       <Guilloche
         seed={SEAL_SEED}
         width={64}
         height={64}
         border={false}
-        strokeClassName="stroke-intaglio"
-        stroke={stroke}
+        strokeClassName="stroke-violet-on-black"
         strokeWidth={1}
-        strokeOpacity={0.95}
+        strokeOpacity={1}
         maxSteps={900}
-        className="size-full"
+        className="size-[78%]"
       />
     </span>
   );

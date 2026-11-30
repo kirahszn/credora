@@ -2,12 +2,11 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-500.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
-import "@fontsource/ibm-plex-serif/latin-400.css";
-import "@fontsource/ibm-plex-serif/latin-600.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
+// Latin subsets only. Fraunces (certificate titles) is declared in index.css from its Latin file.
+import "@fontsource/geist-sans/latin-400.css";
+import "@fontsource/geist-sans/latin-500.css";
+import "@fontsource/geist-sans/latin-600.css";
+import "@fontsource/geist-mono/latin-400.css";
 import "./index.css";
 
 import { router } from "./router.js";

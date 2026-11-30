@@ -154,7 +154,7 @@ function ClaimForm({ connected }: { connected: string }): JSX.Element {
       </fieldset>
 
       <div className="flex flex-col gap-4 border-t border-line pt-5">
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm text-secondary">
           Submitting sends 1 uqor from your wallet to the issuer, with a memo that fingerprints this claim. QoreX signs it
           with both your classical and your post-quantum key; that signed transaction is your proof of submission.
         </p>
@@ -162,12 +162,12 @@ function ClaimForm({ connected }: { connected: string }): JSX.Element {
         {showProgress && <StepProgress steps={progressSteps(state, STEP_LABELS)} />}
 
         {state.error && (
-          <div role="alert" className="flex items-start gap-2 rounded-panel border border-seal-red/50 bg-surface px-4 py-3">
-            <AlertIcon className="mt-1 shrink-0 text-seal-red" />
+          <div role="alert" className="flex items-start gap-2 rounded-panel border border-revoked/50 bg-surface px-4 py-3">
+            <AlertIcon className="mt-1 shrink-0 text-revoked" />
             <div className="flex flex-col gap-2 text-sm">
               <p>{state.error}</p>
               {state.txHash && state.failedAt === "saving" && !state.permanent && (
-                <p className="text-ink-muted">
+                <p className="text-secondary">
                   Your transaction is already on QoreChain, so trying again won't send another one.
                 </p>
               )}
@@ -199,7 +199,7 @@ export function NewClaim(): JSX.Element {
     <PageColumn>
       <div className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold">Submit an experience</h1>
-        <p className="text-ink-muted">
+        <p className="text-secondary">
           Describe what you did and name who can confirm it. Once they approve it, it becomes a certificate anyone can
           check.
         </p>

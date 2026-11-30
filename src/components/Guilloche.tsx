@@ -167,7 +167,7 @@ export function Guilloche({
   rosette = true,
   border = true,
   className,
-  strokeClassName = "stroke-intaglio",
+  strokeClassName = "stroke-violet",
   stroke,
   strokeWidth = 0.6,
   strokeOpacity = 0.35,

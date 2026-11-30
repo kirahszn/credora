@@ -22,16 +22,16 @@ export function CertificateList({ certificates }: { certificates: Certificate[] 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Link
                   to={`/certificates/${certificate.certHash}`}
-                  className="min-w-0 text-lg font-semibold text-ink break-words hover:text-intaglio"
+                  className="min-w-0 text-lg font-semibold text-ink break-words hover:text-violet"
                 >
                   {title}
                 </Link>
                 <StatusPill status={certificate.revoked ? "revoked" : "approved"} />
               </div>
-              <p className="text-sm text-ink-muted">
+              <p className="text-sm text-secondary">
                 {payload ? `${categoryLabel(payload)}, ` : ""}issued {formatDate(certificate.issuedAt)}
               </p>
-              <div className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-secondary">
                 <span>Issuer</span>
                 <AddressChip address={certificate.issuer} />
               </div>

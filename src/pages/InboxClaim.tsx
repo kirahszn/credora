@@ -107,13 +107,13 @@ function ReviewActions({
 
   return (
     <Panel title="Your decision">
-      {!address && <p className="text-ink-muted">Connect QoreX with the issuer's address to review this claim.</p>}
+      {!address && <p className="text-secondary">Connect QoreX with the issuer's address to review this claim.</p>}
       {address && !isIssuer && (
-        <p className="text-ink-muted">Only the issuer named on this claim can approve or reject it.</p>
+        <p className="text-secondary">Only the issuer named on this claim can approve or reject it.</p>
       )}
       {isIssuer && claim.status !== "pending" && (
         <p className="flex items-center gap-2">
-          <CheckIcon className="text-seal-green" />
+          <CheckIcon className="text-verified" />
           You've already decided on this claim. It's {claim.status === "approved" ? "issued" : claim.status}.
         </p>
       )}
@@ -165,13 +165,13 @@ function ReviewActions({
 
 function IssuedNotice({ certificate }: { certificate: Certificate }): JSX.Element {
   return (
-    <div role="status" className="flex flex-col gap-3 rounded-panel border border-seal-green/60 bg-surface px-5 py-4">
+    <div role="status" className="flex flex-col gap-3 rounded-panel border border-verified/60 bg-surface px-5 py-4">
       <p className="flex items-center gap-2 text-lg font-semibold">
-        <CheckIcon className="text-seal-green" />
+        <CheckIcon className="text-verified" />
         Certificate issued
       </p>
       <div className="text-sm">
-        <span className="text-ink-muted">Certificate ID </span>
+        <span className="text-secondary">Certificate ID </span>
         <HashText value={certificate.certHash} />
       </div>
       <div>

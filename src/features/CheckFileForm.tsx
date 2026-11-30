@@ -43,15 +43,15 @@ export function CheckFileForm(): JSX.Element {
         type="file"
         accept="application/json,.json"
         onChange={(e) => void onChange(e)}
-        className={`${CONTROL_CLASSES} file:mr-3 file:rounded-control file:border file:border-intaglio file:bg-surface file:px-3 file:py-1 file:text-intaglio`}
+        className={`${CONTROL_CLASSES} file:mr-3 file:rounded-control file:border file:border-violet file:bg-surface file:px-3 file:py-1 file:text-violet`}
         aria-describedby={`${inputId}-hint${error ? ` ${inputId}-error` : ""}`}
       />
-      <p id={`${inputId}-hint`} className="text-sm text-ink-muted">
+      <p id={`${inputId}-hint`} className="text-sm text-secondary">
         The file a holder downloaded from their certificate page. It's checked against QoreChain, not against
         Credora's copy.
       </p>
       {error && (
-        <p id={`${inputId}-error`} className="flex items-center gap-1.5 text-sm text-seal-red">
+        <p id={`${inputId}-error`} className="flex items-center gap-1.5 text-sm text-revoked">
           <AlertIcon />
           {error}
         </p>

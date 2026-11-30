@@ -23,12 +23,12 @@ export function StepProgress({ steps }: { steps: ProgressStep[] }): JSX.Element 
             <span
               className={`inline-flex size-7 shrink-0 items-center justify-center rounded-control text-sm font-medium ${
                 step.status === "done"
-                  ? "bg-seal-green text-paper"
+                  ? "border border-verified/30 bg-verified-tint text-verified"
                   : step.status === "failed"
-                    ? "bg-seal-red text-paper"
+                    ? "border border-revoked/30 bg-revoked-tint text-revoked"
                     : step.status === "current"
-                      ? "border border-intaglio text-intaglio"
-                      : "border border-line text-ink-muted"
+                      ? "border border-violet bg-violet-tint text-violet"
+                      : "border border-line-strong text-secondary"
               }`}
             >
               {step.status === "done" ? (
@@ -41,7 +41,7 @@ export function StepProgress({ steps }: { steps: ProgressStep[] }): JSX.Element 
                 i + 1
               )}
             </span>
-            <span className={step.status === "upcoming" ? "text-ink-muted" : "font-medium"}>
+            <span className={step.status === "upcoming" ? "text-secondary" : "font-medium"}>
               {step.label}
               <span className="sr-only">: {WORD[step.status]}</span>
             </span>

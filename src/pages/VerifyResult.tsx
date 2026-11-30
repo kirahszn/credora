@@ -79,10 +79,10 @@ function Banner({ outcome, running }: { outcome: Outcome | null; running: boolea
     );
   }
   const styles: Record<Outcome["kind"], { border: string; icon: ReactNode; title: string }> = {
-    valid: { border: "border-seal-green", icon: <CheckIcon size={20} className="text-seal-green" />, title: "Valid certificate" },
-    revoked: { border: "border-seal-red", icon: <BanIcon size={20} className="text-seal-red" />, title: "Revoked" },
-    invalid: { border: "border-seal-red", icon: <CrossIcon size={20} className="text-seal-red" />, title: "Not valid" },
-    unknown: { border: "border-ochre", icon: <AlertIcon size={20} className="text-ochre" />, title: "Couldn't finish checking" },
+    valid: { border: "border-verified", icon: <CheckIcon size={20} className="text-verified" />, title: "Valid certificate" },
+    revoked: { border: "border-revoked", icon: <BanIcon size={20} className="text-revoked" />, title: "Revoked" },
+    invalid: { border: "border-revoked", icon: <CrossIcon size={20} className="text-revoked" />, title: "Not valid" },
+    unknown: { border: "border-pending", icon: <AlertIcon size={20} className="text-pending" />, title: "Couldn't finish checking" },
   };
   const s = styles[outcome.kind];
   const detail =
@@ -98,7 +98,7 @@ function Banner({ outcome, running }: { outcome: Outcome | null; running: boolea
       <span className="mt-1 shrink-0">{s.icon}</span>
       <div>
         <p className="text-xl font-semibold">{s.title}</p>
-        <p className="text-ink-muted">{detail}</p>
+        <p className="text-secondary">{detail}</p>
       </div>
     </div>
   );
@@ -110,7 +110,7 @@ function EvidenceList({ evidence }: { evidence: Evidence[] }): JSX.Element | nul
     <dl className="mt-2 flex flex-col gap-1 text-sm">
       {evidence.map((e) => (
         <div key={`${e.label}-${e.value}`} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <dt className="text-ink-muted">{e.label}:</dt>
+          <dt className="text-secondary">{e.label}:</dt>
           <dd className="min-w-0 max-w-full">
             {e.kind === "hash" ? <HashText value={e.value} /> : e.kind === "address" ? <AddressChip address={e.value} /> : e.value}
           </dd>
@@ -171,7 +171,7 @@ function Details({ record }: { record: CertificateRecord }): JSX.Element {
           </Field>
           <Field label="Issue transaction">
             <HashText value={record.issueTx} className="text-sm" />
-            <p className="mt-1 text-sm text-ink-muted">
+            <p className="mt-1 text-sm text-secondary">
               Search it on{" "}
               <a href={EXPLORER_URL} target="_blank" rel="noreferrer">
                 explore.qore.network
@@ -188,7 +188,7 @@ function Details({ record }: { record: CertificateRecord }): JSX.Element {
 function Field({ label, children }: { label: string; children: ReactNode }): JSX.Element {
   return (
     <div className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:gap-4">
-      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dt className="text-sm text-secondary">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   );
@@ -252,7 +252,7 @@ export function VerifyResult(): JSX.Element {
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold sm:text-3xl">Certificate check</h1>
-        <p className="text-ink-muted">
+        <p className="text-secondary">
           {record.source === "file"
             ? `Checking the file “${fileState?.fileName ?? "certificate file"}”. Its contents are compared with what the issuer recorded on QoreChain; Credora's copy isn't used.`
             : "Each check below is done in your browser, directly against QoreChain."}
@@ -272,7 +272,7 @@ export function VerifyResult(): JSX.Element {
 
       <Details record={record} />
 
-      <p className="text-sm text-ink-muted">
+      <p className="text-sm text-secondary">
         Credora proves which account issued this. It doesn't prove the issuer's real-world identity.
       </p>
     </div>

@@ -4,7 +4,7 @@ import { AlertIcon } from "./Icons.js";
 
 /** Shared classes for text inputs, selects, text areas and date fields. */
 export const CONTROL_CLASSES =
-  "w-full min-h-11 rounded-control border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted aria-[invalid=true]:border-seal-red disabled:bg-paper disabled:text-ink-muted";
+  "w-full min-h-11 rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-secondary aria-[invalid=true]:border-revoked disabled:bg-subtle disabled:text-secondary";
 
 export type FieldMessages = { hint?: string; error?: string };
 
@@ -25,16 +25,16 @@ export function FieldShell({ id, label, hint, error, optional, children }: Field
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium text-ink">
         {label}
-        {optional && <span className="font-normal text-ink-muted"> (optional)</span>}
+        {optional && <span className="font-normal text-secondary"> (optional)</span>}
       </label>
       {children}
       {hint && (
-        <p id={`${id}-hint`} className="text-sm text-ink-muted">
+        <p id={`${id}-hint`} className="text-sm text-secondary">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="flex items-start gap-1.5 text-sm text-seal-red">
+        <p id={`${id}-error`} className="flex items-start gap-1.5 text-sm text-revoked">
           <AlertIcon className="mt-0.5 shrink-0" />
           <span>{error}</span>
         </p>

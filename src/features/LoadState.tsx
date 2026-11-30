@@ -4,7 +4,7 @@ import { Spinner } from "../components/Spinner.js";
 
 export function Loading({ label }: { label: string }): JSX.Element {
   return (
-    <div className="flex items-center gap-3 py-8 text-ink-muted">
+    <div className="flex items-center gap-3 py-8 text-secondary">
       <Spinner label={label} />
       <span aria-hidden="true">{label}</span>
     </div>
@@ -13,9 +13,9 @@ export function Loading({ label }: { label: string }): JSX.Element {
 
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }): JSX.Element {
   return (
-    <div role="alert" className="flex flex-col items-start gap-3 rounded-panel border border-seal-red/50 bg-surface px-5 py-4">
+    <div role="alert" className="flex flex-col items-start gap-3 rounded-panel border border-revoked/50 bg-surface px-5 py-4">
       <p className="flex items-start gap-2">
-        <AlertIcon className="mt-1 shrink-0 text-seal-red" />
+        <AlertIcon className="mt-1 shrink-0 text-revoked" />
         <span>{message}</span>
       </p>
       <Button variant="secondary" onClick={onRetry}>

@@ -23,8 +23,8 @@ export function verificationLink(certId: string, base: string): string {
   return `${base.replace(/\/+$/, "")}/verify/${encodeURIComponent(certId.trim().toLowerCase())}`;
 }
 
-/** Design tokens: ink on paper. */
-export const QR_COLORS = { dark: "#15202B", light: "#F8F9F7" } as const;
+/** Design tokens: ink on white. */
+export const QR_COLORS = { dark: "#0C0A14", light: "#FFFFFF" } as const;
 
 /** PNG data URL of the QR code for `text`, with a 4-module quiet zone. */
 export function qrDataUrl(text: string, size = 480): Promise<string> {

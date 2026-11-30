@@ -22,7 +22,7 @@ export function Problem(): JSX.Element {
         {PROBLEMS.map((p) => (
           <li key={p.title} className="rounded-panel border border-line bg-surface p-5">
             <h3 className="font-semibold">{p.title}</h3>
-            <p className="mt-1 text-ink-muted">{p.body}</p>
+            <p className="mt-1 text-secondary">{p.body}</p>
           </li>
         ))}
       </ul>
@@ -61,7 +61,7 @@ export function Audiences(): JSX.Element {
           <li key={a.title} className="flex flex-col gap-4 rounded-panel border border-line bg-surface p-6">
             <div className="flex flex-1 flex-col gap-2">
               <h3 className="text-lg font-semibold">{a.title}</h3>
-              <p className="text-ink-muted">{a.body}</p>
+              <p className="text-secondary">{a.body}</p>
             </div>
             <ButtonLink to={a.to} variant="secondary" className="w-full sm:w-auto sm:self-start">
               {a.action}
@@ -104,7 +104,7 @@ function ActionsTable(): JSX.Element {
       <div className="hidden overflow-hidden rounded-panel border border-line md:block">
         <table className="w-full text-left">
           <caption className="sr-only">Credora actions and the transactions that record them</caption>
-          <thead className="bg-surface-raised text-sm text-ink-muted">
+          <thead className="bg-subtle text-sm text-secondary">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">
                 Action
@@ -123,7 +123,7 @@ function ActionsTable(): JSX.Element {
                 <th scope="row" className="px-4 py-3 font-semibold">
                   {a.action}
                 </th>
-                <td className="px-4 py-3 text-ink-muted">{a.route}</td>
+                <td className="px-4 py-3 text-secondary">{a.route}</td>
                 <td className="px-4 py-3">
                   <code className="font-mono text-sm break-words">{a.memo}</code>
                 </td>
@@ -137,7 +137,7 @@ function ActionsTable(): JSX.Element {
         {ACTIONS.map((a) => (
           <li key={a.action} className="rounded-panel border border-line bg-surface p-4">
             <p className="font-semibold">{a.action}</p>
-            <p className="text-sm text-ink-muted">{a.route}</p>
+            <p className="text-sm text-secondary">{a.route}</p>
             <code className="mt-2 block font-mono text-sm break-words">{a.memo}</code>
           </li>
         ))}
@@ -158,7 +158,7 @@ export function UnderTheHood(): JSX.Element {
         <div className="flex flex-col gap-4">
           <h3 className="text-xl font-semibold">Every action is a signed transaction</h3>
           <ActionsTable />
-          <p className="text-ink-muted">
+          <p className="text-secondary">
             Each is signed with secp256k1 and ML-DSA-87. QoreChain verifies both before accepting it, and Credora's
             server re-checks the transaction before saving anything.
           </p>
@@ -171,13 +171,13 @@ export function UnderTheHood(): JSX.Element {
               <li key={c.key} className="flex gap-4 rounded-panel border border-line bg-surface p-4">
                 <span
                   aria-hidden="true"
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-intaglio text-sm font-semibold text-intaglio"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-violet text-sm font-semibold text-violet"
                 >
                   {i + 1}
                 </span>
                 <div className="min-w-0">
                   <p className="font-semibold">{TITLES[c.key]}</p>
-                  <p className="text-ink-muted">{c.body}</p>
+                  <p className="text-secondary">{c.body}</p>
                 </div>
               </li>
             ))}
@@ -190,8 +190,8 @@ export function UnderTheHood(): JSX.Element {
             {EVIDENCE.map((e) => (
               <li key={e.txHash} className="flex flex-col gap-1 rounded-panel border border-line bg-surface p-4">
                 <p className="font-semibold">{e.label}</p>
-                <HashText value={e.txHash} className="text-sm" />
-                <p className="text-sm text-ink-muted">
+                <HashText value={e.txHash} full className="text-sm" />
+                <p className="text-sm text-secondary">
                   Search it on{" "}
                   <a href={EXPLORER_URL} target="_blank" rel="noreferrer">
                     explore.qore.network
@@ -273,12 +273,12 @@ export function Faq(): JSX.Element {
               {item.q}
               <span
                 aria-hidden="true"
-                className="inline-flex size-6 shrink-0 items-center justify-center text-xl leading-none text-intaglio transition-transform group-open:rotate-45"
+                className="inline-flex size-6 shrink-0 items-center justify-center text-xl leading-none text-violet transition-transform group-open:rotate-45"
               >
                 +
               </span>
             </summary>
-            <p className="px-5 pb-5 text-ink-muted">{item.a}</p>
+            <p className="px-5 pb-5 text-secondary">{item.a}</p>
           </details>
         ))}
       </div>
@@ -328,7 +328,7 @@ export function Proves(): JSX.Element {
           <ul className="mt-3 flex flex-col gap-2">
             {PROVES.map((item) => (
               <li key={item} className="flex items-start gap-2">
-                <CheckIcon className="mt-1 shrink-0 text-seal-green" />
+                <CheckIcon className="mt-1 shrink-0 text-verified" />
                 <span>{item}</span>
               </li>
             ))}
@@ -339,7 +339,7 @@ export function Proves(): JSX.Element {
           <ul className="mt-3 flex flex-col gap-2">
             {DOES_NOT_PROVE.map((item) => (
               <li key={item} className="flex items-start gap-2">
-                <CrossIcon className="mt-1 shrink-0 text-ink-muted" />
+                <CrossIcon className="mt-1 shrink-0 text-secondary" />
                 <span>{item}</span>
               </li>
             ))}

@@ -62,7 +62,7 @@ function HolderClaims({ address }: { address: string }): JSX.Element {
       <StatSummary counts={counts} />
       <FilterChips value={filter} counts={counts} onChange={setFilter} label="Filter claims by status" />
       {shown.length === 0 ? (
-        <p className="text-ink-muted">No claims match this filter.</p>
+        <p className="text-secondary">No claims match this filter.</p>
       ) : (
         <ClaimList
           claims={shown}
@@ -87,7 +87,12 @@ export function Credentials(): JSX.Element {
       <PageHeader
         title="My credentials"
         description="Experiences you've submitted, and the certificates issuers have signed for you."
-        action={<ButtonLink to="/credentials/new">Submit an experience</ButtonLink>}
+        // One violet primary per view: while the connect panel shows, this action is secondary.
+        action={
+          <ButtonLink to="/credentials/new" variant={address ? "primary" : "secondary"}>
+            Submit an experience
+          </ButtonLink>
+        }
       />
       <RequireWallet reason="Connect QoreX to see the experiences you've submitted and the certificates you hold.">
         <KeyNotice />

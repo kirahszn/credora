@@ -1,38 +1,60 @@
 @import "tailwindcss";
 
-/* Credora design tokens: "deep ink" dark theme. Default palette, type scale, radii and
-   shadows are cleared so only these tokens can be used. The certificate document and the
-   QR tile stay light and use the doc-* tokens. */
+/* Fraunces (certificate titles only): Latin subset of the variable font, nothing else bundled. */
+@font-face {
+  font-family: "Fraunces Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Credora design tokens: light, black and violet. Tailwind's default palette, type scale,
+   radii and shadows are cleared so only these tokens can be used. */
 @theme static {
   --color-*: initial;
-  /* App (dark) */
-  --color-paper: #121b26; /* page */
-  --color-surface: #1a2533;
-  --color-surface-raised: #212d3d;
-  --color-line: #2a3646;
-  --color-line-strong: #3a4a5e; /* outline/secondary button borders */
-  --color-line-strong-hover: #4a5c72;
-  --color-ink: #e8ecef; /* text */
-  --color-ink-muted: #a3aeb9;
-  --color-intaglio: #8fa6ea; /* primary: links, focus, primary buttons */
-  --color-intaglio-hover: #a8baef;
-  --color-seal-green: #3fb28f;
-  --color-seal-red: #e0646b;
-  --color-ochre: #d4a73a;
-  /* Document (light): certificate and QR tile */
-  --color-doc-paper: #f8f9f7;
-  --color-doc-ink: #15202b;
-  --color-doc-muted: #55616d;
-  --color-doc-line: #d8dde2;
-  --color-doc-engrave: #2a4596;
-  --color-doc-red: #a3262e;
+  --color-ink: #0c0a14; /* headings, primary text, black bands */
+  --color-canvas: #fafafc; /* page */
+  --color-surface: #ffffff; /* panels, tables */
+  --color-subtle: #f4f3f8; /* table header, hover */
+  --color-line: #e7e5ee;
+  --color-line-strong: #d6d3e1;
+  --color-secondary: #565168; /* secondary text */
+  --color-muted: #7a7590; /* muted text */
+  --color-violet: #5b21b6; /* primary buttons, links, active nav, seal */
+  --color-violet-hover: #4c1d95;
+  --color-violet-tint: #f1edfc; /* selected rows, badges */
+  --color-violet-on-black: #a78bfa; /* only on black bands */
+  --color-focus: #7c3aed;
+  /* Status: text on tint, with a matching 1px border. Always icon + text. */
+  --color-verified: #0e7a4f;
+  --color-verified-tint: #e8f6ef;
+  --color-revoked: #b42318;
+  --color-revoked-tint: #fdedec;
+  --color-pending: #925f00;
+  --color-pending-tint: #fff6e0;
+  --color-unverifiable: #565168;
+  --color-unverifiable-tint: #f4f3f8;
+  /* Certificate document */
+  --color-doc-paper: #ffffff;
+  --color-doc-ink: #0c0a14;
+  --color-doc-muted: #565168;
+  --color-doc-line: #e7e5ee;
+  --color-doc-engrave: #5b21b6;
+  --color-doc-red: #b42318;
 
   --font-*: initial;
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-serif: "IBM Plex Serif", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "Geist Sans", system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif; /* certificate titles only */
+  --font-mono: "Geist Mono", ui-monospace, monospace; /* hashes and addresses only */
 
+  /* Type scale: 13/14/16/18/22/28/36/48 px. */
   --text-*: initial;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.55;
   --text-base: 1rem;
@@ -40,27 +62,28 @@
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.5;
   --text-xl: 1.375rem;
-  --text-xl--line-height: 1.35;
+  --text-xl--line-height: 1.3;
   --text-2xl: 1.75rem;
-  --text-2xl--line-height: 1.25;
-  --text-3xl: 2.5rem;
-  --text-3xl--line-height: 1.15;
-  --text-4xl: 3.5rem;
-  --text-4xl--line-height: 1.08;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.12;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1.06;
 
   --radius-*: initial;
-  --radius-control: 6px;
-  --radius-panel: 10px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
 
   --shadow-*: initial;
-  /* The only shadow: a document lying on a dark desk. */
-  --shadow-certificate: 0 2px 4px rgb(0 0 0 / 0.25), 0 14px 36px rgb(0 0 0 / 0.35);
+  /* Only two shadows: the certificate document, and popovers/menus. */
+  --shadow-certificate: 0 1px 2px rgb(12 10 20 / 0.06), 0 12px 32px rgb(12 10 20 / 0.08);
+  --shadow-popover: 0 4px 16px rgb(12 10 20 / 0.1);
 }
 
 @layer base {
   html {
-    color-scheme: dark;
-    background-color: var(--color-paper);
+    color-scheme: light;
+    background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
     line-height: 1.55;
@@ -71,19 +94,29 @@
     min-width: 320px;
   }
 
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+
   /* Readable line length for running text. List items aren't capped, so card lists
-     (dashboard rows, evidence, checks) can fill their column; their paragraphs still are. */
+     can fill their column; their paragraphs still are. */
   p {
     max-width: 70ch;
   }
 
   a {
-    color: var(--color-intaglio);
+    color: var(--color-violet);
     text-underline-offset: 3px;
   }
 
+  a:hover {
+    color: var(--color-violet-hover);
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-intaglio);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 

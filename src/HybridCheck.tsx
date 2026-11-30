@@ -96,7 +96,7 @@ export function HybridCheck(): JSX.Element {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold sm:text-3xl">Hybrid-signing check</h1>
-        <p className="text-ink-muted">Developer tool from Stage 3: send or inspect a hybrid-signed transaction.</p>
+        <p className="text-secondary">Developer tool from Stage 3: send or inspect a hybrid-signed transaction.</p>
       </div>
 
       <Panel>
@@ -108,17 +108,17 @@ export function HybridCheck(): JSX.Element {
           <div className="flex flex-col gap-4">
             <dl className="flex flex-col gap-2">
               <div className="flex flex-col gap-0.5">
-                <dt className="text-sm text-ink-muted">Address</dt>
+                <dt className="text-sm text-secondary">Address</dt>
                 <dd>
                   <HashText value={address} className="text-sm" />
                 </dd>
               </div>
               <div className="flex flex-col gap-0.5">
-                <dt className="text-sm text-ink-muted">Balance</dt>
+                <dt className="text-sm text-secondary">Balance</dt>
                 <dd>{balance === null ? "Loading" : `${balance} QOR`}</dd>
               </div>
               <div className="flex flex-col gap-0.5">
-                <dt className="text-sm text-ink-muted">ML-DSA-87 key</dt>
+                <dt className="text-sm text-secondary">ML-DSA-87 key</dt>
                 <dd>
                   {pqc === null
                     ? "Loading"
@@ -157,8 +157,8 @@ export function HybridCheck(): JSX.Element {
       </Panel>
 
       {error && (
-        <p role="alert" className="flex items-start gap-2 rounded-panel border border-seal-red/50 bg-surface px-4 py-3">
-          <AlertIcon className="mt-1 shrink-0 text-seal-red" />
+        <p role="alert" className="flex items-start gap-2 rounded-panel border border-revoked/50 bg-surface px-4 py-3">
+          <AlertIcon className="mt-1 shrink-0 text-revoked" />
           <span>{error}</span>
         </p>
       )}
@@ -167,40 +167,40 @@ export function HybridCheck(): JSX.Element {
         <p className="text-sm">
           Broadcast: code {broadcast.code}, shield <strong>{broadcast.shield ?? "n/a"}</strong>
           {broadcast.shield === "downgraded" && (
-            <strong className="text-seal-red"> Downgraded: not post-quantum protected</strong>
+            <strong className="text-revoked"> Downgraded: not post-quantum protected</strong>
           )}
         </p>
       )}
 
       {evidence && (
         <Panel>
-          <p className={`flex items-center gap-2 font-semibold ${evidence.chainVerified ? "text-seal-green" : "text-seal-red"}`}>
+          <p className={`flex items-center gap-2 font-semibold ${evidence.chainVerified ? "text-verified" : "text-revoked"}`}>
             {evidence.chainVerified ? <CheckIcon /> : <CrossIcon />}
             {evidence.chainVerified ? "Chain verified the hybrid signature" : "Hybrid verification not confirmed"}
           </p>
           <dl className="mt-3 flex flex-col gap-2 text-sm">
             <div>
-              <dt className="text-ink-muted">Tx hash</dt>
+              <dt className="text-secondary">Tx hash</dt>
               <dd>
                 <HashText value={evidence.txHash} />
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Result</dt>
+              <dt className="text-secondary">Result</dt>
               <dd>
                 Code {evidence.code}, block height {evidence.height}
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Memo</dt>
+              <dt className="text-secondary">Memo</dt>
               <dd className="break-all">{evidence.memo}</dd>
             </div>
             <div>
-              <dt className="text-ink-muted">Classical (secp256k1) signature</dt>
+              <dt className="text-secondary">Classical (secp256k1) signature</dt>
               <dd>{evidence.classicalSigBytes} bytes</dd>
             </div>
             <div>
-              <dt className="text-ink-muted">PQCHybridSignature extension</dt>
+              <dt className="text-secondary">PQCHybridSignature extension</dt>
               <dd>
                 {evidence.pqcAlgorithm === null
                   ? "Missing"
@@ -208,11 +208,11 @@ export function HybridCheck(): JSX.Element {
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">pqc_hybrid_verify status</dt>
+              <dt className="text-secondary">pqc_hybrid_verify status</dt>
               <dd className="font-semibold">{evidence.verifyStatus ?? "not found"}</dd>
             </div>
           </dl>
-          <p className="mt-3 text-sm text-ink-muted">
+          <p className="mt-3 text-sm text-secondary">
             Check it yourself: search the hash on{" "}
             <a href={EXPLORER_URL} target="_blank" rel="noreferrer">
               explore.qore.network

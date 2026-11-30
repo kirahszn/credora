@@ -71,12 +71,12 @@ export function SharePanel({ certId, title }: { certId: string; title: string })
         <h2 id="share-heading" className="text-lg font-semibold">
           Share
         </h2>
-        <p className="mt-1 text-sm text-ink-muted">Anyone can scan this to check the certificate. No account needed.</p>
+        <p className="mt-1 text-sm text-secondary">Anyone can scan this to check the certificate. No account needed.</p>
 
         <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start">
           <div className="flex shrink-0 justify-center sm:justify-start">
             {/* The QR stays dark-on-light, on a light tile, so phone cameras read it reliably. */}
-            <div className="w-full max-w-60 rounded-panel bg-doc-paper p-2 sm:w-60">
+            <div className="w-full max-w-60 rounded-panel border border-line bg-doc-paper p-2 sm:w-60">
               {qr ? (
                 <img src={qr} alt={`QR code for ${link}`} width={240} height={240} className="aspect-square w-full" />
               ) : (
@@ -89,7 +89,7 @@ export function SharePanel({ certId, title }: { certId: string; title: string })
 
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <div>
-              <p className="text-sm text-ink-muted">Verification link</p>
+              <p className="text-sm text-secondary">Verification link</p>
               <a href={link} className="font-mono text-sm break-all">
                 {link}
               </a>

@@ -39,7 +39,7 @@ export function TxPanel({
       {state.error && (
         <div role="alert" className="flex flex-col gap-2">
           <p className="flex items-start gap-2 text-sm">
-            <AlertIcon className="mt-0.5 shrink-0 text-seal-red" />
+            <AlertIcon className="mt-0.5 shrink-0 text-revoked" />
             <span>
               {state.error}
               {state.txHash &&

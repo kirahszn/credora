@@ -52,7 +52,7 @@ export function CertificateDocument({
     <article
       ref={ref}
       aria-label={specimen ? "Specimen certificate, not a real credential" : `Certificate: ${title}`}
-      className={`relative overflow-hidden bg-doc-paper font-serif text-doc-ink shadow-certificate ${className}`}
+      className={`relative overflow-hidden border border-doc-line bg-doc-paper text-doc-ink shadow-certificate ${className}`}
     >
       {width > 0 && height > 0 && (
         <Guilloche
@@ -76,7 +76,8 @@ export function CertificateDocument({
         />
 
         <p className="pr-16 text-sm text-doc-muted sm:pr-28">Credora certificate</p>
-        <h3 className="mt-2 pr-16 text-xl font-semibold break-words sm:pr-28 sm:text-2xl">{title}</h3>
+        {/* Fraunces is used for certificate titles only. */}
+        <h3 className="mt-2 pr-16 font-serif text-2xl font-semibold break-words sm:pr-28 sm:text-3xl">{title}</h3>
         <p className="mt-1 text-doc-muted">{category}</p>
 
         <dl className="mt-7 grid gap-x-8 gap-y-4 sm:grid-cols-2">

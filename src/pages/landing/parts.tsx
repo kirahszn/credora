@@ -18,11 +18,11 @@ export function Section({
 }): JSX.Element {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24">
-      {label && <p className="mb-2 text-sm font-medium text-intaglio">{label}</p>}
+      {label && <p className="mb-2 text-sm font-medium text-violet">{label}</p>}
       <h2 id={`${id}-heading`} className="text-2xl font-semibold sm:text-3xl">
         {title}
       </h2>
-      {intro && <p className="mt-3 text-lg text-ink-muted">{intro}</p>}
+      {intro && <p className="mt-3 text-lg text-secondary">{intro}</p>}
       {children && <div className="mt-8">{children}</div>}
     </section>
   );

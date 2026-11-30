@@ -10,7 +10,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { Guilloche } from "../src/components/Guilloche.js";
-import { SEAL_COLOR, SEAL_SEED } from "../src/components/SealMark.js";
+import { SEAL_BACKGROUND, SEAL_COLOR, SEAL_SEED } from "../src/components/SealMark.js";
 
 const inner = renderToStaticMarkup(
   createElement(Guilloche, {
@@ -24,13 +24,17 @@ const inner = renderToStaticMarkup(
     maxSteps: 900,
   }),
 )
-  // Keep only the drawing; the outer <svg> is replaced with one that has a dark tile behind it.
+  // Keep only the drawing; the outer <svg> is replaced with one that has the black tile behind it.
   .replace(/^<svg[^>]*>/, "")
   .replace(/<\/svg>$/, "");
 
+// Same proportions as <SealMark>: seal at 78% of the tile, centred; tile radius 22% of its size.
+const scale = 0.78;
+const offset = ((1 - scale) * 64) / 2;
 const svg =
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
-  `<rect width="64" height="64" rx="14" fill="#121B26"/>${inner}</svg>\n`;
+  `<rect width="64" height="64" rx="14" fill="${SEAL_BACKGROUND}"/>` +
+  `<g transform="translate(${offset} ${offset}) scale(${scale})">${inner}</g></svg>\n`;
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 mkdirSync(`${root}public`, { recursive: true });

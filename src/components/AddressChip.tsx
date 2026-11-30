@@ -28,15 +28,16 @@ export function AddressChip({ address }: { address: string }): JSX.Element {
   }
 
   return (
-    <span className="inline-flex items-center gap-1 max-w-full rounded-control border border-line bg-surface-raised py-0.5 pl-2 pr-0.5">
-      <span className="font-mono text-sm" title={address}>
+    <span className="inline-flex max-w-full items-center gap-1 rounded-control border border-line bg-subtle py-0.5 pl-2 pr-0.5">
+      {/* qor1 + first 4 … last 4; the full address is in the tooltip and read to screen readers. */}
+      <span className="font-mono text-sm text-ink" title={address}>
         <span aria-hidden="true">{shortenAddress(address)}</span>
         <span className="sr-only">{address}</span>
       </span>
       <button
         type="button"
         onClick={copy}
-        className="inline-flex min-h-8 items-center gap-1 rounded-control px-2 text-sm text-intaglio hover:bg-ink/5"
+        className="inline-flex min-h-8 items-center gap-1 rounded-control px-2 text-xs font-medium text-violet hover:bg-surface"
       >
         {state === "copied" ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
         <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}</span>

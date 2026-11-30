@@ -31,15 +31,15 @@ export function ClaimList({ claims, hrefFor, party, actionFor }: ClaimListProps)
           >
             <div className="flex min-w-0 flex-col gap-2">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Link to={hrefFor(claim)} className="min-w-0 text-lg font-semibold text-ink break-words hover:text-intaglio">
+                <Link to={hrefFor(claim)} className="min-w-0 text-lg font-semibold text-ink break-words hover:text-violet">
                   {claim.title}
                 </Link>
                 <StatusPill status={claim.status} />
               </div>
-              <p className="text-sm text-ink-muted">
+              <p className="text-sm text-secondary">
                 {CATEGORY_LABELS[claim.category]}, {formatDateRange(claim.startDate, claim.endDate)}
               </p>
-              <div className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-secondary">
                 <span>{party === "issuer" ? "Issuer" : "Holder"}</span>
                 <AddressChip address={party === "issuer" ? claim.issuer : claim.holder} />
               </div>

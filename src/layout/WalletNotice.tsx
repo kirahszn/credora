@@ -22,23 +22,23 @@ export function WalletNotice(): JSX.Element | null {
   return (
     <>
       {slowConnect && (
-        <div role="status" className="border-b border-ochre/40 bg-surface">
+        <div role="status" className="border-b border-pending/40 bg-surface">
           <div className="mx-auto flex max-w-6xl items-start gap-3 px-4 py-3 sm:px-6">
-            <ClockIcon className="mt-1 shrink-0 text-ochre" />
+            <ClockIcon className="mt-1 shrink-0 text-pending" />
             <p className="flex-1 text-sm">{SLOW_CONNECT_HINT}</p>
           </div>
         </div>
       )}
       {error && (
-        <div role="alert" className="border-b border-seal-red/40 bg-surface">
+        <div role="alert" className="border-b border-revoked/40 bg-surface">
           <div className="mx-auto flex max-w-6xl items-start gap-3 px-4 py-3 sm:px-6">
-            <AlertIcon className="mt-1 shrink-0 text-seal-red" />
+            <AlertIcon className="mt-1 shrink-0 text-revoked" />
             <p className="flex-1 text-sm">{error.message}</p>
             <button
               type="button"
               onClick={clearError}
               aria-label="Dismiss"
-              className="-m-1 inline-flex size-8 items-center justify-center rounded-control text-ink-muted hover:bg-ink/5"
+              className="-m-1 inline-flex size-8 items-center justify-center rounded-control text-secondary hover:bg-ink/5"
             >
               <CrossIcon size={14} />
             </button>

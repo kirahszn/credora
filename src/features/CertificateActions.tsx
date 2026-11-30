@@ -75,13 +75,19 @@ export function CertificateActions({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-3">
-        <ButtonLink to={`/verify/${certificate.certHash}`}>Open verification page</ButtonLink>
-        <Button variant="secondary" onClick={() => downloadCertificateFile(certificate, payload, description)}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <ButtonLink to={`/verify/${certificate.certHash}`} className="w-full sm:w-auto">
+          Open verification page
+        </ButtonLink>
+        <Button
+          variant="secondary"
+          className="w-full sm:w-auto"
+          onClick={() => downloadCertificateFile(certificate, payload, description)}
+        >
           Download certificate file
         </Button>
         {canRevoke && !open && (
-          <Button variant="ghost" onClick={() => setOpen(true)} disabled={flow.busy}>
+          <Button variant="ghost" className="w-full sm:w-auto" onClick={() => setOpen(true)} disabled={flow.busy}>
             Revoke certificate
           </Button>
         )}

@@ -1,4 +1,10 @@
 import { useState } from "react";
+
+import { Button } from "./components/Button.js";
+import { HashText } from "./components/HashText.js";
+import { AlertIcon, CheckIcon, CrossIcon } from "./components/Icons.js";
+import { Panel } from "./components/Panel.js";
+import { TextField } from "./components/TextField.js";
 import {
   connectQorex,
   fetchHybridEvidence,
@@ -83,69 +89,138 @@ export function HybridCheck(): JSX.Element {
     }
   }
 
-  const box: React.CSSProperties = {
-    border: "1px solid #d0d5dd", borderRadius: 8, padding: 16, margin: 16,
-    fontFamily: "system-ui, sans-serif", maxWidth: 720,
-  };
-  const mono: React.CSSProperties = { fontFamily: "ui-monospace, monospace", wordBreak: "break-all" };
+  const sendLabel =
+    step === "signing" ? "Approve in QoreX" : step === "confirming" ? "Confirming on chain" : "Send hybrid-signed test transaction";
 
   return (
-    <section style={box}>
-      <h2 style={{ marginTop: 0 }}>Credora · Stage 3 hybrid-signing check (temporary)</h2>
-
-      {!address ? (
-        <button onClick={onConnect} disabled={busy}>
-          {step === "connecting" ? "Waiting for QoreX…" : "Connect QoreX"}
-        </button>
-      ) : (
-        <div>
-          <p>Address: <span style={mono}>{address}</span></p>
-          <p>Balance: {balance === null ? "…" : `${balance} QOR`}</p>
-          <p>
-            ML-DSA-87 key:{" "}
-            {pqc === null ? "…" : pqc.registered
-              ? `registered (${pqc.publicKeyBytes ?? "?"} bytes)`
-              : "NOT registered. Register it in QoreX before sending."}
-          </p>
-          <button onClick={onSend} disabled={busy}>
-            {step === "signing" ? "Approve in QoreX…" : step === "confirming" ? "Confirming on chain…" : "Send hybrid-signed test transaction"}
-          </button>
-        </div>
-      )}
-
-      <div style={{ marginTop: 12 }}>
-        <input
-          value={inspectHash}
-          onChange={(e) => setInspectHash(e.target.value)}
-          placeholder="…or paste any tx hash to inspect"
-          style={{ width: "70%" }}
-        />{" "}
-        <button onClick={onInspect} disabled={busy}>Inspect</button>
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold sm:text-3xl">Hybrid-signing check</h1>
+        <p className="text-ink-muted">Developer tool from Stage 3: send or inspect a hybrid-signed transaction.</p>
       </div>
 
-      {error && <p style={{ color: "#b42318" }}>Error: {error}</p>}
+      <Panel>
+        {!address ? (
+          <Button onClick={() => void onConnect()} loading={step === "connecting"} disabled={busy}>
+            {step === "connecting" ? "Waiting for QoreX" : "Connect QoreX"}
+          </Button>
+        ) : (
+          <div className="flex flex-col gap-4">
+            <dl className="flex flex-col gap-2">
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-sm text-ink-muted">Address</dt>
+                <dd>
+                  <HashText value={address} className="text-sm" />
+                </dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-sm text-ink-muted">Balance</dt>
+                <dd>{balance === null ? "Loading" : `${balance} QOR`}</dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-sm text-ink-muted">ML-DSA-87 key</dt>
+                <dd>
+                  {pqc === null
+                    ? "Loading"
+                    : pqc.registered
+                      ? `Registered (${pqc.publicKeyBytes ?? "?"} bytes)`
+                      : "Not registered. Register it in QoreX before sending."}
+                </dd>
+              </div>
+            </dl>
+            <div>
+              <Button onClick={() => void onSend()} loading={step === "signing" || step === "confirming"} disabled={busy}>
+                {sendLabel}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Panel>
+
+      <Panel>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1">
+            <TextField
+              label="Inspect a transaction"
+              optional
+              value={inspectHash}
+              onChange={(e) => setInspectHash(e.target.value)}
+              placeholder="Paste any tx hash"
+              spellCheck={false}
+              className="font-mono"
+            />
+          </div>
+          <Button variant="secondary" onClick={() => void onInspect()} disabled={busy}>
+            Inspect
+          </Button>
+        </div>
+      </Panel>
+
+      {error && (
+        <p role="alert" className="flex items-start gap-2 rounded-panel border border-seal-red/50 bg-surface px-4 py-3">
+          <AlertIcon className="mt-1 shrink-0 text-seal-red" />
+          <span>{error}</span>
+        </p>
+      )}
 
       {broadcast && (
-        <p>
-          Broadcast: code {broadcast.code} · shield <strong>{broadcast.shield ?? "n/a"}</strong>
+        <p className="text-sm">
+          Broadcast: code {broadcast.code}, shield <strong>{broadcast.shield ?? "n/a"}</strong>
           {broadcast.shield === "downgraded" && (
-            <strong style={{ color: "#b42318" }}> ⚠ downgraded: not post-quantum protected</strong>
+            <strong className="text-seal-red"> Downgraded: not post-quantum protected</strong>
           )}
         </p>
       )}
 
       {evidence && (
-        <div style={{ background: "#f9fafb", padding: 12, borderRadius: 6 }}>
-          <p><strong>{evidence.chainVerified ? "✅ Chain verified the hybrid signature" : "❌ Hybrid verification not confirmed"}</strong></p>
-          <p>Tx hash: <span style={mono}>{evidence.txHash}</span></p>
-          <p>Result code: {evidence.code} · Block height: {evidence.height}</p>
-          <p>Memo: <span style={mono}>{evidence.memo}</span></p>
-          <p>Classical (secp256k1) signature: {evidence.classicalSigBytes} bytes</p>
-          <p>PQCHybridSignature extension: {evidence.pqcAlgorithm === null ? "missing" : `algorithm ${evidence.pqcAlgorithm}, ${evidence.pqcSigBytes} bytes`}</p>
-          <p>pqc_hybrid_verify event status: <strong>{evidence.verifyStatus ?? "not found"}</strong></p>
-          <p>Check it yourself: search the hash on <a href={EXPLORER_URL} target="_blank" rel="noreferrer">explore.qore.network</a> (Testnet).</p>
-        </div>
+        <Panel>
+          <p className={`flex items-center gap-2 font-semibold ${evidence.chainVerified ? "text-seal-green" : "text-seal-red"}`}>
+            {evidence.chainVerified ? <CheckIcon /> : <CrossIcon />}
+            {evidence.chainVerified ? "Chain verified the hybrid signature" : "Hybrid verification not confirmed"}
+          </p>
+          <dl className="mt-3 flex flex-col gap-2 text-sm">
+            <div>
+              <dt className="text-ink-muted">Tx hash</dt>
+              <dd>
+                <HashText value={evidence.txHash} />
+              </dd>
+            </div>
+            <div>
+              <dt className="text-ink-muted">Result</dt>
+              <dd>
+                Code {evidence.code}, block height {evidence.height}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-ink-muted">Memo</dt>
+              <dd className="break-all">{evidence.memo}</dd>
+            </div>
+            <div>
+              <dt className="text-ink-muted">Classical (secp256k1) signature</dt>
+              <dd>{evidence.classicalSigBytes} bytes</dd>
+            </div>
+            <div>
+              <dt className="text-ink-muted">PQCHybridSignature extension</dt>
+              <dd>
+                {evidence.pqcAlgorithm === null
+                  ? "Missing"
+                  : `Algorithm ${evidence.pqcAlgorithm}, ${evidence.pqcSigBytes} bytes`}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-ink-muted">pqc_hybrid_verify status</dt>
+              <dd className="font-semibold">{evidence.verifyStatus ?? "not found"}</dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-sm text-ink-muted">
+            Check it yourself: search the hash on{" "}
+            <a href={EXPLORER_URL} target="_blank" rel="noreferrer">
+              explore.qore.network
+            </a>{" "}
+            (testnet).
+          </p>
+        </Panel>
       )}
-    </section>
+    </div>
   );
 }

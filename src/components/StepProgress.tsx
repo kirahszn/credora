@@ -23,9 +23,9 @@ export function StepProgress({ steps }: { steps: ProgressStep[] }): JSX.Element 
             <span
               className={`inline-flex size-7 shrink-0 items-center justify-center rounded-control text-sm font-medium ${
                 step.status === "done"
-                  ? "bg-seal-green text-surface"
+                  ? "bg-seal-green text-paper"
                   : step.status === "failed"
-                    ? "bg-seal-red text-surface"
+                    ? "bg-seal-red text-paper"
                     : step.status === "current"
                       ? "border border-intaglio text-intaglio"
                       : "border border-line text-ink-muted"

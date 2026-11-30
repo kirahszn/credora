@@ -2,6 +2,10 @@ import { useMemo, useState } from "react";
 
 import { createClient, type QoreChainClient } from "@qorechain/sdk";
 
+import { Button } from "./components/Button.js";
+import { CONTROL_CLASSES } from "./components/Field.js";
+import { Panel } from "./components/Panel.js";
+
 // Endpoints come from Vite env vars (VITE_-prefixed), with localhost defaults so
 // the app runs out of the box against a local node. Override in `.env`.
 const REST_URL = import.meta.env.VITE_QORE_REST_URL ?? "/lcd";
@@ -63,72 +67,57 @@ export function App(): JSX.Element {
   }
 
   return (
-    <main
-      style={{
-        fontFamily: "system-ui, sans-serif",
-        maxWidth: 720,
-        margin: "2rem auto",
-        padding: "0 1rem",
-        lineHeight: 1.5,
-      }}
-    >
-      <h1>QoreChain dApp</h1>
-      <p style={{ color: "#555" }}>
-        Network: <code>{client.network.name}</code> (
-        <code>{client.network.chainId ?? "n/a"}</code>) &middot; REST:{" "}
-        <code>{REST_URL}</code>
-      </p>
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold sm:text-3xl">QoreChain network starter</h1>
+        <p className="text-ink-muted">
+          Network <code className="font-mono">{client.network.name}</code> (
+          <code className="font-mono">{client.network.chainId ?? "n/a"}</code>), REST{" "}
+          <code className="font-mono">{REST_URL}</code>
+        </p>
+      </div>
 
-      <section style={{ marginTop: "1.5rem" }}>
-        <h2>Native balance</h2>
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+      <Panel title="Native balance">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <input
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="qor1…"
-            style={{ flex: 1, padding: "0.5rem" }}
+            className={`${CONTROL_CLASSES} font-mono sm:flex-1`}
             aria-label="QoreChain address"
           />
-          <button onClick={loadBalance} disabled={loading}>
+          <Button onClick={() => void loadBalance()} disabled={loading}>
             Get balance
-          </button>
+          </Button>
         </div>
         {balances && (
-          <ul>
-            {balances.length === 0 && <li>(no balances)</li>}
+          <ul className="mt-3 flex flex-col gap-1">
+            {balances.length === 0 && <li className="text-ink-muted">No balances</li>}
             {balances.map((b) => (
-              <li key={b.denom}>
+              <li key={b.denom} className="break-all font-mono text-sm">
                 {b.amount} {b.denom}
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
 
-      <section style={{ marginTop: "1.5rem" }}>
-        <h2>Tokenomics overview</h2>
-        <button onClick={loadTokenomics} disabled={loading}>
+      <Panel title="Tokenomics overview">
+        <Button variant="secondary" onClick={() => void loadTokenomics()} disabled={loading}>
           Read qor_getTokenomicsOverview
-        </button>
+        </Button>
         {tokenomics && (
-          <pre
-            style={{
-              background: "#f5f5f5",
-              padding: "1rem",
-              overflowX: "auto",
-              borderRadius: 6,
-            }}
-          >
+          <pre className="mt-3 max-h-96 overflow-auto rounded-control border border-line bg-paper p-4 font-mono text-sm">
             {tokenomics}
           </pre>
         )}
-      </section>
+      </Panel>
 
       {error && (
-        <p style={{ color: "#b00020", marginTop: "1rem" }} role="alert">
+        <p role="alert" className="rounded-panel border border-seal-red/50 bg-surface px-4 py-3 text-seal-red">
           {error}
         </p>
       )}
-    </main>
+    </div>
   );
 }

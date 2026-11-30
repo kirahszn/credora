@@ -15,7 +15,7 @@ export function StatusPill({ status }: { status: ClaimStatus }): JSX.Element {
   const { label, className, Icon } = STYLES[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-control border bg-surface px-2 py-0.5 text-sm font-medium ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-control border bg-transparent px-2 py-0.5 text-sm font-medium ${className}`}
     >
       <Icon size={14} />
       {label}

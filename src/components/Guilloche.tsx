@@ -14,6 +14,13 @@ type GuillocheProps = {
   /** Draw the thin wavy band around the edge. */
   border?: boolean;
   className?: string;
+  /** Stroke colour class (Tailwind) or an explicit colour, e.g. for a standalone SVG favicon. */
+  strokeClassName?: string;
+  stroke?: string;
+  strokeWidth?: number;
+  strokeOpacity?: number;
+  /** Cap on points per rosette; lower for tiny marks. Does not change the pattern's shape. */
+  maxSteps?: number;
 };
 
 const PARAM_COUNT = 16;
@@ -83,7 +90,7 @@ function makeRosette(kind: Rosette["kind"], a: number, b: number, c: number, d: 
   };
 }
 
-function rosettePath(rosette: Rosette, cx: number, cy: number, radius: number): string {
+function rosettePath(rosette: Rosette, cx: number, cy: number, radius: number, maxSteps = 3600): string {
   const R = rosette.lobes;
   const r = rosette.turns;
   const d = r * rosette.penRatio;
@@ -94,7 +101,7 @@ function rosettePath(rosette: Rosette, cx: number, cy: number, radius: number): 
   const cos = Math.cos(rosette.rotation);
   const sin = Math.sin(rosette.rotation);
   const tMax = 2 * Math.PI * r; // closes after r turns because gcd(R, r) = 1
-  const steps = Math.min(3600, R * r * 16);
+  const steps = Math.min(maxSteps, R * r * 16);
 
   const parts: string[] = [];
   for (let i = 0; i <= steps; i++) {
@@ -160,6 +167,11 @@ export function Guilloche({
   rosette = true,
   border = true,
   className,
+  strokeClassName = "stroke-intaglio",
+  stroke,
+  strokeWidth = 0.6,
+  strokeOpacity = 0.35,
+  maxSteps = 3600,
 }: GuillocheProps): JSX.Element {
   const paths = useMemo(() => {
     const p = paramBytes(seed);
@@ -189,10 +201,10 @@ export function Guilloche({
         makeRosette("epi", at(4), at(5), at(6), at(7), 0.74),
       ];
       if (at(15) % 2 === 0) rosettes.push(makeRosette("hypo", at(8), at(9), at(10), at(11), 0.48));
-      for (const r of rosettes) out.push(rosettePath(r, width / 2, height / 2, radius));
+      for (const r of rosettes) out.push(rosettePath(r, width / 2, height / 2, radius, maxSteps));
     }
     return out;
-  }, [seed, width, height, rosette, border]);
+  }, [seed, width, height, rosette, border, maxSteps]);
 
   return (
     <svg
@@ -203,7 +215,13 @@ export function Guilloche({
       aria-hidden="true"
       focusable="false"
     >
-      <g fill="none" className="stroke-intaglio" strokeWidth={0.6} strokeOpacity={0.35}>
+      <g
+        fill="none"
+        className={stroke ? undefined : strokeClassName}
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        strokeOpacity={strokeOpacity}
+      >
         {paths.map((d, i) => (
           <path key={i} d={d} vectorEffect="non-scaling-stroke" />
         ))}

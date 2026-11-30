@@ -75,19 +75,16 @@ export function SharePanel({ certId, title }: { certId: string; title: string })
 
         <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start">
           <div className="flex shrink-0 justify-center sm:justify-start">
-            {qr ? (
-              <img
-                src={qr}
-                alt={`QR code for ${link}`}
-                width={240}
-                height={240}
-                className="aspect-square w-full max-w-60 rounded-control border border-line"
-              />
-            ) : (
-              <div className="flex aspect-square w-full max-w-60 items-center justify-center rounded-control border border-line bg-paper text-sm text-ink-muted sm:w-60">
-                {qrError ? "QR code couldn't be made." : <Spinner label="Making the QR code" />}
-              </div>
-            )}
+            {/* The QR stays dark-on-light, on a light tile, so phone cameras read it reliably. */}
+            <div className="w-full max-w-60 rounded-panel bg-doc-paper p-2 sm:w-60">
+              {qr ? (
+                <img src={qr} alt={`QR code for ${link}`} width={240} height={240} className="aspect-square w-full" />
+              ) : (
+                <div className="flex aspect-square w-full items-center justify-center text-sm text-doc-muted">
+                  {qrError ? "QR code couldn't be made." : <Spinner label="Making the QR code" />}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -97,7 +94,7 @@ export function SharePanel({ certId, title }: { certId: string; title: string })
                 {link}
               </a>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap [&>button]:w-full sm:[&>button]:w-auto">
               <Button variant="secondary" onClick={() => void copyLink()}>
                 {copy === "copied" ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
                 <span aria-live="polite">{copy === "copied" ? "Copied" : copy === "failed" ? "Copy failed" : "Copy link"}</span>

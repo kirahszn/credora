@@ -28,7 +28,7 @@ export function AddressChip({ address }: { address: string }): JSX.Element {
   }
 
   return (
-    <span className="inline-flex items-center gap-1 rounded-control border border-line bg-surface py-0.5 pl-2 pr-0.5">
+    <span className="inline-flex items-center gap-1 max-w-full rounded-control border border-line bg-surface-raised py-0.5 pl-2 pr-0.5">
       <span className="font-mono text-sm" title={address}>
         <span aria-hidden="true">{shortenAddress(address)}</span>
         <span className="sr-only">{address}</span>

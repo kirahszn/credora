@@ -5,8 +5,8 @@ import { AlertIcon, CheckIcon, ClockIcon, CrossIcon } from "./Icons.js";
 export type CheckStatus = "pass" | "fail" | "pending" | "unknown";
 
 const STATUS = {
-  pass: { word: "Passed", className: "bg-seal-green text-surface", Icon: CheckIcon },
-  fail: { word: "Failed", className: "bg-seal-red text-surface", Icon: CrossIcon },
+  pass: { word: "Passed", className: "bg-seal-green text-paper", Icon: CheckIcon },
+  fail: { word: "Failed", className: "bg-seal-red text-paper", Icon: CrossIcon },
   pending: { word: "Checking", className: "border border-ochre text-ochre", Icon: ClockIcon },
   unknown: { word: "Couldn't check", className: "border border-ochre text-ochre", Icon: AlertIcon },
 } as const;

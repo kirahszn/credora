@@ -25,7 +25,7 @@ type CertificateDocumentProps = CertificateFields & {
 function Row({ label, children }: { label: string; children: ReactNode }): JSX.Element {
   return (
     <div className="min-w-0">
-      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dt className="text-sm text-doc-muted">{label}</dt>
       <dd className="mt-0.5">{children}</dd>
     </div>
   );
@@ -52,7 +52,7 @@ export function CertificateDocument({
     <article
       ref={ref}
       aria-label={specimen ? "Specimen certificate, not a real credential" : `Certificate: ${title}`}
-      className={`relative overflow-hidden bg-surface font-serif text-ink shadow-certificate ${className}`}
+      className={`relative overflow-hidden bg-doc-paper font-serif text-doc-ink shadow-certificate ${className}`}
     >
       {width > 0 && height > 0 && (
         <Guilloche
@@ -60,22 +60,24 @@ export function CertificateDocument({
           width={width}
           height={height}
           rosette={false}
+          strokeClassName="stroke-doc-engrave"
           className="pointer-events-none absolute inset-0"
         />
       )}
 
-      <div className="relative px-7 py-9 sm:px-10 sm:py-11">
+      <div className="relative px-6 py-8 sm:px-10 sm:py-11">
         <Guilloche
           seed={seed}
           width={104}
           height={104}
           border={false}
-          className="pointer-events-none absolute right-6 top-6 size-20 sm:right-9 sm:top-9 sm:size-26"
+          strokeClassName="stroke-doc-engrave"
+          className="pointer-events-none absolute right-5 top-5 size-16 sm:right-9 sm:top-9 sm:size-26"
         />
 
-        <p className="pr-20 text-sm text-ink-muted sm:pr-28">Credora certificate</p>
-        <h3 className="mt-2 pr-20 text-2xl font-semibold sm:pr-28">{title}</h3>
-        <p className="mt-1 text-ink-muted">{category}</p>
+        <p className="pr-16 text-sm text-doc-muted sm:pr-28">Credora certificate</p>
+        <h3 className="mt-2 pr-16 text-xl font-semibold break-words sm:pr-28 sm:text-2xl">{title}</h3>
+        <p className="mt-1 text-doc-muted">{category}</p>
 
         <dl className="mt-7 grid gap-x-8 gap-y-4 sm:grid-cols-2">
           <Row label="Holder">
@@ -95,8 +97,8 @@ export function CertificateDocument({
       </div>
 
       {specimen && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="-rotate-[28deg] font-sans text-4xl font-semibold tracking-[0.2em] text-seal-red/20 sm:text-[4.5rem]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+          <span className="-rotate-[28deg] font-sans text-3xl font-semibold tracking-[0.2em] text-doc-red/20 sm:text-[4.5rem]">
             SPECIMEN
           </span>
         </div>

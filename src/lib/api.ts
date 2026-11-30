@@ -93,6 +93,13 @@ export async function getCertificate(certHash: string): Promise<CertificateWithD
   }
 }
 
+export type Stats = { certificatesIssued: number; certificatesRevoked: number; claimsSubmitted: number };
+
+/** Read-only counts from Credora's database. */
+export async function getStats(): Promise<Stats> {
+  return request<Stats>("/api/stats");
+}
+
 export async function revokeCertificate(certHash: string, txHash: string): Promise<Certificate> {
   return (
     await request<{ certificate: Certificate }>(`/api/certificates/${encodeURIComponent(certHash)}/revoke`, {

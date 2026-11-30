@@ -1,18 +1,31 @@
 @import "tailwindcss";
 
-/* Credora design tokens. Default palette, type scale, radii and shadows are
-   cleared so only these tokens can be used. */
+/* Credora design tokens: "deep ink" dark theme. Default palette, type scale, radii and
+   shadows are cleared so only these tokens can be used. The certificate document and the
+   QR tile stay light and use the doc-* tokens. */
 @theme static {
   --color-*: initial;
-  --color-paper: #f8f9f7;
-  --color-surface: #ffffff;
-  --color-ink: #15202b;
-  --color-ink-muted: #55616d;
-  --color-line: #d8dde2;
-  --color-intaglio: #2a4596;
-  --color-seal-green: #0e6b57;
-  --color-seal-red: #a3262e;
-  --color-ochre: #8c6a14;
+  /* App (dark) */
+  --color-paper: #121b26; /* page */
+  --color-surface: #1a2533;
+  --color-surface-raised: #212d3d;
+  --color-line: #2a3646;
+  --color-line-strong: #3a4a5e; /* outline/secondary button borders */
+  --color-line-strong-hover: #4a5c72;
+  --color-ink: #e8ecef; /* text */
+  --color-ink-muted: #a3aeb9;
+  --color-intaglio: #8fa6ea; /* primary: links, focus, primary buttons */
+  --color-intaglio-hover: #a8baef;
+  --color-seal-green: #3fb28f;
+  --color-seal-red: #e0646b;
+  --color-ochre: #d4a73a;
+  /* Document (light): certificate and QR tile */
+  --color-doc-paper: #f8f9f7;
+  --color-doc-ink: #15202b;
+  --color-doc-muted: #55616d;
+  --color-doc-line: #d8dde2;
+  --color-doc-engrave: #2a4596;
+  --color-doc-red: #a3262e;
 
   --font-*: initial;
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
@@ -40,11 +53,13 @@
   --radius-panel: 10px;
 
   --shadow-*: initial;
-  --shadow-certificate: 0 1px 2px rgb(21 32 43 / 0.06), 0 6px 20px rgb(21 32 43 / 0.06);
+  /* The only shadow: a document lying on a dark desk. */
+  --shadow-certificate: 0 2px 4px rgb(0 0 0 / 0.25), 0 14px 36px rgb(0 0 0 / 0.35);
 }
 
 @layer base {
   html {
+    color-scheme: dark;
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -56,8 +71,9 @@
     min-width: 320px;
   }
 
-  p,
-  li {
+  /* Readable line length for running text. List items aren't capped, so card lists
+     (dashboard rows, evidence, checks) can fill their column; their paragraphs still are. */
+  p {
     max-width: 70ch;
   }
 

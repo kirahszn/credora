@@ -9,9 +9,10 @@ const BASE =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2 text-base font-medium no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-intaglio text-surface hover:bg-intaglio/90",
-  secondary: "border border-intaglio bg-surface text-intaglio hover:bg-paper",
-  ghost: "text-intaglio hover:bg-ink/5",
+  primary: "bg-intaglio text-paper hover:bg-intaglio-hover",
+  secondary:
+    "border border-line-strong bg-transparent text-ink hover:border-line-strong-hover hover:bg-surface-raised",
+  ghost: "text-intaglio hover:bg-surface-raised",
 };
 
 export function buttonClasses(variant: ButtonVariant = "primary", extra = ""): string {

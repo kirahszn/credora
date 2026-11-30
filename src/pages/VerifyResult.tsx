@@ -94,7 +94,7 @@ function Banner({ outcome, running }: { outcome: Outcome | null; running: boolea
           ? `These checks failed: ${outcome.failed.join(", ")}.`
           : `These checks couldn't reach QoreChain: ${outcome.unchecked.join(", ")}. Nothing has failed so far, but the certificate isn't confirmed.`;
   return (
-    <div role="status" className={`flex items-start gap-3 rounded-panel border-2 ${s.border} bg-surface px-5 py-4`}>
+    <div role="status" className={`flex items-start gap-3 rounded-panel border-2 ${s.border} bg-surface px-4 py-4 sm:px-5`}>
       <span className="mt-1 shrink-0">{s.icon}</span>
       <div>
         <p className="text-xl font-semibold">{s.title}</p>
@@ -109,9 +109,9 @@ function EvidenceList({ evidence }: { evidence: Evidence[] }): JSX.Element | nul
   return (
     <dl className="mt-2 flex flex-col gap-1 text-sm">
       {evidence.map((e) => (
-        <div key={`${e.label}-${e.value}`} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div key={`${e.label}-${e.value}`} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <dt className="text-ink-muted">{e.label}:</dt>
-          <dd className="min-w-0">
+          <dd className="min-w-0 max-w-full">
             {e.kind === "hash" ? <HashText value={e.value} /> : e.kind === "address" ? <AddressChip address={e.value} /> : e.value}
           </dd>
         </div>
@@ -122,7 +122,7 @@ function EvidenceList({ evidence }: { evidence: Evidence[] }): JSX.Element | nul
 
 function Checks({ report, running }: { report: VerifyReport | undefined; running: boolean }): JSX.Element {
   return (
-    <ul className="divide-y divide-line rounded-panel border border-line bg-surface px-5 py-2">
+    <ul className="min-w-0 divide-y divide-line rounded-panel border border-line bg-surface px-4 py-2 sm:px-5">
       {ORDER.map((key) => {
         const check = running ? undefined : report?.checks.find((c) => c.key === key);
         return check ? (
@@ -219,7 +219,7 @@ export function VerifyResult(): JSX.Element {
   if (recordState.error) {
     return (
       <PageColumn>
-        <h1 className="text-3xl font-semibold">Certificate check</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">Certificate check</h1>
         <LoadError message={recordState.error} onRetry={recordState.reload} />
       </PageColumn>
     );
@@ -251,7 +251,7 @@ export function VerifyResult(): JSX.Element {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold">Certificate check</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">Certificate check</h1>
         <p className="text-ink-muted">
           {record.source === "file"
             ? `Checking the file “${fileState?.fileName ?? "certificate file"}”. Its contents are compared with what the issuer recorded on QoreChain; Credora's copy isn't used.`

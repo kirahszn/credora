@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { useParams } from "react-router";
+import { useEffect, type ReactNode } from "react";
+import { useLocation, useParams } from "react-router";
 
 import { AddressChip } from "../components/AddressChip.js";
 import { ButtonLink } from "../components/Button.js";
@@ -9,6 +9,7 @@ import { HashText } from "../components/HashText.js";
 import { Panel } from "../components/Panel.js";
 import { StatusPill } from "../components/StatusPill.js";
 import { CertificateActions } from "../features/CertificateActions.js";
+import { SharePanel } from "../features/SharePanel.js";
 import { LoadError, Loading } from "../features/LoadState.js";
 import { useAsync } from "../hooks/useAsync.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
@@ -53,6 +54,15 @@ function NotFound({ certHash }: { certHash: string }): JSX.Element {
   );
 }
 
+/** The share panel; scrolls into view when the page was opened at #share (e.g. from /credentials). */
+function ShareSection({ certId, title }: { certId: string; title: string }): JSX.Element {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#share") document.getElementById("share")?.scrollIntoView({ block: "start" });
+  }, [hash]);
+  return <SharePanel certId={certId} title={title} />;
+}
+
 /** /certificates/:certHash — the issued certificate. Independent checks live on /verify/:certHash. */
 export function CertificatePage(): JSX.Element {
   const { certHash = "" } = useParams();
@@ -70,7 +80,7 @@ export function CertificatePage(): JSX.Element {
   if (error) {
     return (
       <PageColumn>
-        <h1 className="text-3xl font-semibold">Certificate</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">Certificate</h1>
         <LoadError message={error} onRetry={reload} />
       </PageColumn>
     );
@@ -81,7 +91,7 @@ export function CertificatePage(): JSX.Element {
   if (!payload) {
     return (
       <PageColumn>
-        <h1 className="text-3xl font-semibold">Certificate</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">Certificate</h1>
         <LoadError message="This certificate's stored contents couldn't be read." onRetry={reload} />
       </PageColumn>
     );
@@ -93,7 +103,7 @@ export function CertificatePage(): JSX.Element {
         <div>
           <StatusPill status={certificate.revoked ? "revoked" : "approved"} />
         </div>
-        <h1 className="text-3xl font-semibold">{payload.title}</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">{payload.title}</h1>
         <p className="text-ink-muted">
           {categoryLabel(payload)}, {formatDateRange(payload.start_date, payload.end_date)}
         </p>
@@ -105,6 +115,8 @@ export function CertificatePage(): JSX.Element {
         description={description}
         onRevoked={(revoked) => setData({ certificate: revoked, description })}
       />
+
+      <ShareSection certId={certificate.certHash} title={payload.title} />
 
       <CertificateDocument
         seed={certificate.certHash}

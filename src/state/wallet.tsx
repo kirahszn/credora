@@ -1,10 +1,35 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { describeError, errorMessage as rawMessage } from "../lib/errors.js";
-import { connectQorex, getPqcKeyStatus, getQorBalance, type PqcStatus } from "../lib/qorechain.js";
+import {
+  connectQorex,
+  getPqcKeyStatus,
+  getQorBalance,
+  readQorexActiveAddress,
+  type PqcStatus,
+} from "../lib/qorechain.js";
+import {
+  classifyQorexError,
+  detectAccountSwitch,
+  last4,
+  qorexMessage,
+  retryOnceIfDisconnected,
+} from "../lib/qorexErrors.js";
 
 export type WalletErrorKind = "missing" | "rejected" | "outdated" | "network" | "unknown";
 export type WalletError = { kind: WalletErrorKind; message: string };
+
+/** How long Connect waits before showing the "click the QoreX icon" hint. */
+export const SLOW_CONNECT_MS = 15_000;
 
 export type WalletState = {
   address: string | null;
@@ -12,33 +37,32 @@ export type WalletState = {
   pqc: PqcStatus | null;
   loading: boolean;
   error: WalletError | null;
+  /** True while a connect has been waiting on QoreX for longer than SLOW_CONNECT_MS. */
+  slowConnect: boolean;
+  /** Short informational message (e.g. "Switched to …abcd"), shown as a toast. */
+  notice: string | null;
   connect: () => Promise<void>;
   /** Clears local state only. QoreX itself stays connected to the site. */
   disconnect: () => void;
   refresh: () => Promise<void>;
   clearError: () => void;
+  clearNotice: () => void;
 };
 
 const WalletContext = createContext<WalletState | null>(null);
 
-function errorMessage(e: unknown): string {
+function logged(e: unknown): string {
   console.error("[Credora] QoreX connect / account read failed", e, `\n${describeError(e)}`);
   return rawMessage(e);
 }
 
 function classifyConnectError(e: unknown): WalletError {
-  const message = errorMessage(e);
-  if (/not detected/i.test(message)) {
-    return { kind: "missing", message: "QoreX wasn't found. Install the QoreX extension and refresh this page." };
-  }
-  if (/can't sign|update qorex/i.test(message)) {
-    return { kind: "outdated", message };
-  }
-  if (/locked/i.test(message)) {
-    return { kind: "rejected", message: `QoreX is locked ("${message}"). Open the QoreX extension, unlock it, then connect again.` };
-  }
-  if (/reject|denied|declin|cancel/i.test(message)) {
-    return { kind: "rejected", message: "The connection request was declined in QoreX. Connect again when you're ready." };
+  const message = logged(e);
+  const kind = classifyQorexError(e);
+  if (kind === "missing") return { kind: "missing", message: qorexMessage(e) };
+  if (/can't sign|update qorex/i.test(message)) return { kind: "outdated", message };
+  if (kind === "locked" || kind === "rejected" || kind === "disconnected") {
+    return { kind: "rejected", message: qorexMessage(e) };
   }
   return { kind: "unknown", message: `Couldn't connect to QoreX. ${message}` };
 }
@@ -46,7 +70,7 @@ function classifyConnectError(e: unknown): WalletError {
 function networkError(e: unknown): WalletError {
   return {
     kind: "network",
-    message: `Connected, but your balance and key status couldn't be read from QoreChain. ${errorMessage(e)}`,
+    message: `Connected, but your balance and key status couldn't be read from QoreChain. ${logged(e)}`,
   };
 }
 
@@ -56,8 +80,11 @@ export function WalletProvider({ children }: { children: ReactNode }): JSX.Eleme
   const [pqc, setPqc] = useState<PqcStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<WalletError | null>(null);
-  // Bumped on every connect/disconnect so late responses from an old session are ignored.
+  const [slowConnect, setSlowConnect] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  // Bumped on every connect/disconnect/switch so late responses from an old session are ignored.
   const session = useRef(0);
+  const checking = useRef(false);
 
   const readAccount = useCallback(async (addr: string, current: number): Promise<void> => {
     try {
@@ -74,15 +101,24 @@ export function WalletProvider({ children }: { children: ReactNode }): JSX.Eleme
     const current = ++session.current;
     setLoading(true);
     setError(null);
+    setSlowConnect(false);
+    const slowTimer = window.setTimeout(() => {
+      if (current === session.current) setSlowConnect(true);
+    }, SLOW_CONNECT_MS);
     try {
-      const addr = await connectQorex();
+      // connectQorex is only enable + getKey, so one retry after a dropped channel is safe.
+      const addr = await retryOnceIfDisconnected(() => connectQorex());
       if (current !== session.current) return;
       setAddress(addr);
       await readAccount(addr, current);
     } catch (e) {
       if (current === session.current) setError(classifyConnectError(e));
     } finally {
-      if (current === session.current) setLoading(false);
+      window.clearTimeout(slowTimer);
+      if (current === session.current) {
+        setLoading(false);
+        setSlowConnect(false);
+      }
     }
   }, [readAccount]);
 
@@ -104,13 +140,60 @@ export function WalletProvider({ children }: { children: ReactNode }): JSX.Eleme
     setPqc(null);
     setError(null);
     setLoading(false);
+    setSlowConnect(false);
   }, []);
 
+  // When the tab comes back, quietly ask QoreX for its active account (getKey only, never enable(),
+  // so no popup). If the user switched accounts in QoreX meanwhile, follow it.
+  useEffect(() => {
+    if (!address) return;
+    const check = async (): Promise<void> => {
+      if (checking.current || document.visibilityState !== "visible") return;
+      checking.current = true;
+      const before = session.current;
+      try {
+        const active = await readQorexActiveAddress();
+        const next = detectAccountSwitch(address, active);
+        if (!next || before !== session.current) return;
+        const current = ++session.current;
+        setAddress(next);
+        setBalance(null);
+        setPqc(null);
+        setError(null);
+        setNotice(`Switched to ${last4(next)}`);
+        await readAccount(next, current);
+      } finally {
+        checking.current = false;
+      }
+    };
+    const onVisible = (): void => void check();
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [address, readAccount]);
+
   const clearError = useCallback((): void => setError(null), []);
+  const clearNotice = useCallback((): void => setNotice(null), []);
 
   const value = useMemo<WalletState>(
-    () => ({ address, balance, pqc, loading, error, connect, disconnect, refresh, clearError }),
-    [address, balance, pqc, loading, error, connect, disconnect, refresh, clearError],
+    () => ({
+      address,
+      balance,
+      pqc,
+      loading,
+      error,
+      slowConnect,
+      notice,
+      connect,
+      disconnect,
+      refresh,
+      clearError,
+      clearNotice,
+    }),
+    [address, balance, pqc, loading, error, slowConnect, notice, connect, disconnect, refresh, clearError, clearNotice],
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;

@@ -4,6 +4,8 @@ import {
   qorexSignAndBroadcast,
 } from "@qorechain/qorex-types";
 
+import { AccountMismatchError, QorexSignError, retryOnceIfDisconnected } from "./qorexErrors.js";
+
 export const CHAIN_ID = "qorechain-diana";
 export const REST_URL: string = import.meta.env.VITE_QORE_REST_URL || "/lcd";
 export const EXPLORER_URL = "https://explore.qore.network";
@@ -113,13 +115,29 @@ export async function ensureQorexSession(expectedAddress: string): Promise<void>
   if (!native) {
     throw new Error("QoreX was not detected. Install or unlock the QoreX extension, then refresh this page.");
   }
-  await native.enable(CHAIN_ID);
-  const key = await native.getKey(CHAIN_ID);
+  // If the extension's message channel dropped (it slept or was reloaded), retry this step once.
+  const key = await retryOnceIfDisconnected(async () => {
+    await native.enable(CHAIN_ID);
+    return native.getKey(CHAIN_ID);
+  });
   const active = key?.bech32Address ?? "";
   if (active.toLowerCase() !== expectedAddress.trim().toLowerCase()) {
-    throw new Error(
-      `QoreX's active account is ${active || "unknown"}, not ${expectedAddress}. Switch accounts in QoreX, or disconnect and connect again here.`,
-    );
+    throw new AccountMismatchError(active, expectedAddress);
+  }
+}
+
+/**
+ * QoreX's active account WITHOUT enable(): getKey only, for the quiet focus check.
+ * Returns null if QoreX isn't there or doesn't answer; never throws.
+ */
+export async function readQorexActiveAddress(): Promise<string | null> {
+  const native = getQorexNative();
+  if (!native) return null;
+  try {
+    const key = await native.getKey(CHAIN_ID);
+    return key?.bech32Address ?? null;
+  } catch {
+    return null;
   }
 }
 
@@ -135,11 +153,17 @@ export async function sendHybridMemo(
 ): Promise<BroadcastResult> {
   if (new TextEncoder().encode(memo).length > 256) throw new Error("Memo is longer than 256 bytes.");
   await ensureQorexSession(from);
-  const result = await qorexSignAndBroadcast({
-    chainId: CHAIN_ID,
-    messages: [{ typeUrl: "/cosmos.bank.v1beta1.MsgSend", value: encodeMsgSend(from, to, amountUqor) }],
-    memo,
-  });
+  let result;
+  try {
+    // Never retried: a second call could send a second transaction.
+    result = await qorexSignAndBroadcast({
+      chainId: CHAIN_ID,
+      messages: [{ typeUrl: "/cosmos.bank.v1beta1.MsgSend", value: encodeMsgSend(from, to, amountUqor) }],
+      memo,
+    });
+  } catch (error) {
+    throw new QorexSignError(error);
+  }
   return result as unknown as BroadcastResult;
 }
 

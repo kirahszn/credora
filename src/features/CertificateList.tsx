@@ -26,8 +26,15 @@ export function CertificateList({ certificates }: { certificates: Certificate[] 
                 <AddressChip address={certificate.issuer} />
               </div>
             </div>
-            <div className="shrink-0">
+            <div className="flex shrink-0 flex-row items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
               <StatusPill status={certificate.revoked ? "revoked" : "approved"} />
+              <Link
+                to={`/certificates/${certificate.certHash}#share`}
+                className="text-sm"
+                aria-label={`Share ${payload?.title ?? "certificate"}`}
+              >
+                Share
+              </Link>
             </div>
           </li>
         );

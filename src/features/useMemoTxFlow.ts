@@ -4,6 +4,7 @@ import type { ProgressStep } from "../components/StepProgress.js";
 import { ApiError } from "../lib/api.js";
 import { describeError, errorMessage } from "../lib/errors.js";
 import { fetchHybridEvidence, sendHybridMemo } from "../lib/qorechain.js";
+import { qorexMessage } from "../lib/qorexErrors.js";
 
 /**
  * The write flow shared by "submit a claim" and "reject a claim":
@@ -32,16 +33,9 @@ export type FlowState = {
 
 const INITIAL: FlowState = { step: "idle", txHash: null, error: null, failedAt: null, permanent: false, detail: null };
 
-/** Friendlier wording for QoreX refusals we recognise; the raw error stays in `detail`. */
+/** Plain wording for QoreX failures (src/lib/qorexErrors.ts); the raw error stays in `detail`. */
 function signingMessage(raw: unknown): string {
-  const message = errorMessage(raw);
-  if (/locked/i.test(message)) {
-    return `QoreX says the wallet is locked ("${message}"). Open the QoreX extension, unlock it, then press the button again. Nothing was sent.`;
-  }
-  if (/reject|denied|declin|cancel/i.test(message)) {
-    return `The request was declined in QoreX ("${message}"). Nothing was sent.`;
-  }
-  return message;
+  return qorexMessage(raw);
 }
 
 type RunOptions<T> = {

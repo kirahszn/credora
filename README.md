@@ -1,5 +1,12 @@
 # Credora
 
+## Try it
+
+- **Watch the demo (under 2 minutes):** https://youtu.be/JqMbnCGp-wE
+- **Check a real certificate, no wallet needed:** https://credora-tau.vercel.app/verify/e3b4d8c4f9c07986dca53ae904993a282934da0d3211edcd5ba6a39a291ce183
+- **See a revoked one:** https://credora-tau.vercel.app/verify/c8c54a229c8f28bd1307c41b7d4e5a200ffbac99d4f24fbb13edc179a1375ffc
+- **Live app:** https://credora-tau.vercel.app
+
 <!-- Paste the "Built on QoreChain" badge from build.qorechain.io (My space → README badge → Copy) on the line below. -->
 
 **Verifiable experience and credential registry on QoreChain, signed with post-quantum keys.**
